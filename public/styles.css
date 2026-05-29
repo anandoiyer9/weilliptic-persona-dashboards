@@ -292,11 +292,23 @@ textarea {
 
 .segments {
   display: inline-flex;
+  max-width: 100%;
   padding: 3px;
   gap: 3px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-muted);
+}
+
+.profile-segments,
+.vertical-segments {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.profile-segments::-webkit-scrollbar,
+.vertical-segments::-webkit-scrollbar {
+  display: none;
 }
 
 .segment-button {
@@ -305,6 +317,7 @@ textarea {
   border: 0;
   background: transparent;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .segment-button.is-active {

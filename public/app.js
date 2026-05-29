@@ -218,6 +218,60 @@ const PERSONAS = [
   }
 ];
 
+const DEMO_MODES = {
+  generic: {
+    id: "generic",
+    label: "Base",
+    eyebrow: "System of record",
+    subtitle: "Persona dashboards",
+    headline: "Verifiable system of record for all AI activities.",
+    badge: "AI activity system of record",
+    personas: ["engineer", "director", "cto", "cfo", "ciso", "cio", "caio"]
+  },
+  regulated: {
+    id: "regulated",
+    label: "Regulated",
+    eyebrow: "Regulated workflow",
+    subtitle: "Regulated AI evidence",
+    headline: "Verifiable evidence for regulated AI decisions and agentic workflows.",
+    badge: "Regulated evidence workspace",
+    personas: ["reviewer", "business-owner", "ciso", "compliance", "legal", "insurer"]
+  }
+};
+
+const VERTICAL_PROFILES = {
+  none: {
+    id: "none",
+    label: "Horizontal",
+    shortLabel: "Horizontal",
+    headline: "Verifiable evidence for regulated AI decisions and agentic workflows."
+  },
+  insurance: {
+    id: "insurance",
+    label: "Insurance Claims",
+    shortLabel: "Insurance",
+    headline: "Claims decisions, reserves, and settlement recommendations with reviewable evidence."
+  },
+  accounting: {
+    id: "accounting",
+    label: "Accounting and Audit",
+    shortLabel: "Accounting",
+    headline: "Workpapers, reconciliations, and journal-entry support with partner-ready evidence."
+  },
+  legal: {
+    id: "legal",
+    label: "Legal Services",
+    shortLabel: "Legal",
+    headline: "Matter work product, source citations, and attorney acceptance with provable boundaries."
+  },
+  healthcare: {
+    id: "healthcare",
+    label: "Healthcare",
+    shortLabel: "Healthcare",
+    headline: "Clinical documentation and coding support with clinician attestation and proof."
+  }
+};
+
 const FALLBACK_SNAPSHOT = {
   source: "demo",
   generatedAt: new Date().toISOString(),
@@ -238,13 +292,19 @@ const FALLBACK_SNAPSHOT = {
   applets: {}
 };
 
-const INTERNAL_MODE =
-  new URLSearchParams(window.location.search).get("internal") === "1" ||
-  window.location.hash === "#internal";
+const params = new URLSearchParams(window.location.search);
+const INTERNAL_MODE = params.get("internal") === "1" || window.location.hash === "#internal";
+const INITIAL_MODE = DEMO_MODES[params.get("mode")] ? params.get("mode") : "generic";
+const INITIAL_VERTICAL =
+  INITIAL_MODE === "regulated" && VERTICAL_PROFILES[params.get("vertical")]
+    ? params.get("vertical")
+    : "none";
 
 const state = {
   personaId: "engineer",
   range: "30d",
+  mode: INITIAL_MODE,
+  vertical: INITIAL_VERTICAL,
   internalMode: INTERNAL_MODE,
   strictLive: false,
   snapshot: FALLBACK_SNAPSHOT,
@@ -854,7 +914,43 @@ function app() {
 }
 
 function persona() {
-  return PERSONAS.find((item) => item.id === state.personaId) || PERSONAS[0];
+  return activePersonas().find((item) => item.id === state.personaId) || activePersonas()[0] || PERSONAS[0];
+}
+
+function activeMode() {
+  return DEMO_MODES[state.mode] || DEMO_MODES.generic;
+}
+
+function activeVertical() {
+  return VERTICAL_PROFILES[state.vertical] || VERTICAL_PROFILES.none;
+}
+
+function activePersonas() {
+  return PERSONAS;
+}
+
+function customerWorkspaceLabel() {
+  if (state.mode === "regulated") return activeVertical().label;
+  return activeMode().badge;
+}
+
+function pageSubtitleText(p) {
+  if (state.mode === "regulated") return activeVertical().headline;
+  return p.outcome;
+}
+
+function syncUrl() {
+  const next = new URL(window.location.href);
+  if (state.internalMode) next.searchParams.set("internal", "1");
+  else next.searchParams.delete("internal");
+  if (state.mode === "regulated") next.searchParams.set("mode", "regulated");
+  else next.searchParams.delete("mode");
+  if (state.mode === "regulated" && state.vertical !== "none") {
+    next.searchParams.set("vertical", state.vertical);
+  } else {
+    next.searchParams.delete("vertical");
+  }
+  window.history.replaceState({}, "", `${next.pathname}${next.search}${next.hash}`);
 }
 
 function escapeHtml(value) {
@@ -1918,18 +2014,44 @@ function errorsPanel() {
   `;
 }
 
+function mainColumnPanels() {
+  const platform = topologyPanel();
+  const sharedPanels = `
+    ${scenarioPanel()}
+    ${evidenceSpinePanel()}
+    ${insightPanel()}
+    ${chartPanel()}
+  `;
+
+  if (persona().id === "cfo") {
+    return `
+      ${finopsControlPanel()}
+      ${sharedPanels}
+      ${platform}
+    `;
+  }
+
+  return `
+    ${platform}
+    ${releaseEvidencePanel()}
+    ${finopsControlPanel()}
+    ${sharedPanels}
+  `;
+}
+
 function renderSidebar() {
+  const pList = activePersonas();
   return `
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark">W</div>
         <div>
           <p class="brand-title">Weilliptic</p>
-          <p class="brand-subtitle">Persona dashboards</p>
+          <p class="brand-subtitle">${escapeHtml(activeMode().subtitle)}</p>
         </div>
       </div>
       <nav class="persona-list" aria-label="Personas">
-        ${PERSONAS.map(
+        ${pList.map(
           (item) => `
             <button class="persona-button ${item.id === state.personaId ? "is-active" : ""}" data-persona="${item.id}" style="--accent: ${item.accent}">
               <span class="persona-accent"></span>
@@ -1962,9 +2084,9 @@ function render() {
       <main class="main">
         <div class="topbar">
           <div class="title-block">
-            <p class="eyebrow">${escapeHtml(p.name)} dashboard</p>
+            <p class="eyebrow">${escapeHtml(state.mode === "regulated" ? activeMode().eyebrow : `${p.name} dashboard`)}</p>
             <h1 class="page-title">${escapeHtml(p.title)}</h1>
-            <p class="page-subtitle">${escapeHtml(p.outcome)}</p>
+            <p class="page-subtitle">${escapeHtml(pageSubtitleText(p))}</p>
             <div class="title-badges">
               ${
                 state.internalMode
@@ -1973,11 +2095,33 @@ function render() {
                     <span class="tag">${escapeHtml(p.wedge)}</span>
                     <span class="tag">${escapeHtml(p.buyer)}</span>`
                   : `<span class="tag customer-tag">${escapeHtml(p.role)}</span>
-                    <span class="tag customer-tag">Assurance workspace</span>`
+                    <span class="tag customer-tag">${escapeHtml(customerWorkspaceLabel())}</span>`
               }
             </div>
           </div>
           <div class="actions">
+            <div class="segments profile-segments" aria-label="Demo mode">
+              ${Object.values(DEMO_MODES)
+                .map(
+                  (mode) => `
+                    <button class="segment-button ${state.mode === mode.id ? "is-active" : ""}" data-mode="${mode.id}">${escapeHtml(mode.label)}</button>
+                  `
+                )
+                .join("")}
+            </div>
+            ${
+              state.mode === "regulated"
+                ? `<div class="segments vertical-segments" aria-label="Regulated vertical">
+                    ${Object.values(VERTICAL_PROFILES)
+                      .map(
+                        (vertical) => `
+                          <button class="segment-button ${state.vertical === vertical.id ? "is-active" : ""}" data-vertical="${vertical.id}">${escapeHtml(vertical.shortLabel)}</button>
+                        `
+                      )
+                      .join("")}
+                  </div>`
+                : ""
+            }
             <div class="segments" aria-label="Time range">
               ${["7d", "30d", "90d"]
                 .map(
@@ -2000,13 +2144,7 @@ function render() {
         <div class="metric-grid">${metricCards()}</div>
       <div class="dashboard-grid">
           <div>
-            ${topologyPanel()}
-            ${releaseEvidencePanel()}
-            ${finopsControlPanel()}
-            ${scenarioPanel()}
-            ${evidenceSpinePanel()}
-            ${insightPanel()}
-            ${chartPanel()}
+            ${mainColumnPanels()}
           </div>
           <div>
             ${state.internalMode ? `${salesMotionPanel()}${sourcePanel()}` : ""}
@@ -2028,6 +2166,27 @@ function bindEvents() {
   document.querySelectorAll("[data-persona]").forEach((button) => {
     button.addEventListener("click", () => {
       state.personaId = button.dataset.persona;
+      syncUrl();
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.mode = button.dataset.mode;
+      if (state.mode === "generic") state.vertical = "none";
+      if (!activePersonas().some((item) => item.id === state.personaId)) {
+        state.personaId = activePersonas()[0]?.id || "engineer";
+      }
+      syncUrl();
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-vertical]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.vertical = button.dataset.vertical;
+      syncUrl();
       render();
     });
   });
