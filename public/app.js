@@ -1144,6 +1144,222 @@ const REGULATED_WORKFLOW = {
   ]
 };
 
+const VERTICAL_WORKFLOWS = {
+  none: {
+    process: "AI-assisted decision evidence",
+    summary:
+      "A replayable path from source materials through AI work, policy gates, human approval, receipt, and exported evidence package.",
+    kpis: [
+      ["Human-reviewed work", "146", "Accepted or edited by a reviewer"],
+      ["Evidence coverage", "91%", "Source, action, review, and proof attached"],
+      ["Open control gaps", "7", "Policy, source, or approval exceptions"],
+      ["Packages exported", "23", "Shared with audit, legal, risk, or customer teams"]
+    ],
+    timeline: REGULATED_WORKFLOW.timeline,
+    controls: REGULATED_WORKFLOW.controls,
+    packages: REGULATED_WORKFLOW.packages,
+    scenario: {
+      title: "Reviewer queue with evidence-backed AI work",
+      summary:
+        "Turn agent-prepared work into source-linked, human-accepted, receipt-backed output before it leaves the workflow.",
+      kpis: [
+        ["Ready for review", "18"],
+        ["Escalations", "4"],
+        ["Proof complete", "91%"]
+      ],
+      trail: [
+        ["Source pack", "Seeded until vertical source documents are instrumented."],
+        ["Reviewer edit", "Seeded human action tied to the same evidence spine."],
+        ["Receipt", "Real proof path exists; local ListTransactions currently has zero rows."]
+      ]
+    }
+  },
+  insurance: {
+    process: "Claim reserve and settlement recommendation",
+    summary:
+      "Replay a claims agent recommendation from demand package and policy facts through adjuster review, reserve impact, and defensible proof.",
+    kpis: [
+      ["Claim files reviewed", "64", "AI-assisted recommendations with adjuster action"],
+      ["Leakage exposure", "$1.8M", "Claims requiring reserve or settlement review"],
+      ["Coverage conflicts", "9", "Policy or source facts requiring escalation"],
+      ["Evidence packs", "17", "Packages ready for litigation or carrier review"]
+    ],
+    timeline: [
+      ["Claim package", "Policy, demand letter, medical bills, photos, notes, and correspondence are source-linked.", "tracked"],
+      ["Agent recommendation", "Agent proposes liability view, reserve range, settlement posture, and missing facts.", "tracked"],
+      ["Coverage and authority gate", "Policy limits, authority threshold, and bad-denial risk are evaluated.", "attention"],
+      ["Adjuster review", "Adjuster edits facts, approves the reserve, or escalates to supervisor/legal.", "tracked"],
+      ["Receipt", "Proof binds source documents, agent output, adjuster judgment, and reserve decision.", "pending"],
+      ["Litigation package", "Exportable claim file explains why the decision was made and who approved it.", "tracked"]
+    ],
+    controls: [
+      ["Authority limit", "Reserve or settlement recommendations above threshold require supervisor approval."],
+      ["Source-linked facts", "Every liability, injury, billing, and coverage assertion must reference source material."],
+      ["Bad-denial guard", "Coverage denials require policy citation, adjuster acceptance, and legal escalation when flagged."],
+      ["PII boundary", "Medical and claimant data access is logged and constrained to the claim file."]
+    ],
+    packages: [
+      ["Adjuster package", "Claim facts, recommendation, reserve rationale, source links, and next action."],
+      ["Supervisor package", "Authority threshold, exceptions, adjuster edits, and approval evidence."],
+      ["Litigation package", "Responsibility map, source facts, final decision, receipt, and dispute posture."],
+      ["Carrier package", "Leakage signals, control adherence, evidence quality, and claim-review notes."]
+    ],
+    scenario: {
+      title: "Bodily injury claim reserve review",
+      summary:
+        "A claims agent recommends reserve movement; Weilliptic proves source facts, adjuster acceptance, authority gate, and final decision evidence.",
+      kpis: [
+        ["Reserve impact", "$420K"],
+        ["Coverage flags", "2"],
+        ["Proof complete", "89%"]
+      ],
+      trail: [
+        ["Source file", "Demand package, policy, bills, adjuster notes, and claimant correspondence are represented as seeded documents."],
+        ["Adjuster action", "Seeded human edit and reserve acceptance tied to claim owner."],
+        ["Receipt", "Real proof path exists; local chain has no claim transaction rows yet."]
+      ]
+    }
+  },
+  accounting: {
+    process: "Month-end reconciliation and journal-entry support",
+    summary:
+      "Replay an accounting agent workflow from bank statement and GL extract through variance explanation, reviewer edits, partner signoff, and audit-ready proof.",
+    kpis: [
+      ["Workpapers reviewed", "112", "AI-prepared reconciliations and support schedules"],
+      ["Material variances", "$740K", "Items requiring reviewer or partner attention"],
+      ["Open review notes", "13", "Unresolved source, variance, or signoff gaps"],
+      ["Audit packs", "29", "Packages ready for audit or peer review"]
+    ],
+    timeline: [
+      ["Source records", "Bank statement, GL extract, prior workpaper, and subledger support are source-linked.", "tracked"],
+      ["Agent workpaper", "Agent drafts reconciliation, variance explanation, and journal-entry support.", "tracked"],
+      ["Materiality gate", "Variance, account risk, and client policy thresholds determine approval path.", "attention"],
+      ["Reviewer signoff", "Senior accountant edits and accepts; partner reviews material items.", "tracked"],
+      ["Receipt", "Proof binds source records, workpaper changes, reviewer acceptance, and signoff.", "pending"],
+      ["Audit package", "Exportable package supports audit review, client QA, or insurer/certification review.", "tracked"]
+    ],
+    controls: [
+      ["Materiality threshold", "High-value variances require senior or partner review before close."],
+      ["Source freshness", "Statements, GL extracts, and support schedules must be current and traceable."],
+      ["No-posting gate", "Agent can draft JE support; posting requires human approval and system authorization."],
+      ["Workpaper diff", "AI-prepared work and reviewer edits remain distinguishable."]
+    ],
+    packages: [
+      ["Reviewer package", "Source records, draft workpaper, variance explanation, edits, and signoff."],
+      ["Partner package", "Materiality state, open notes, reviewer actions, and approval evidence."],
+      ["Audit package", "Workpaper diff, source hashes, receipt, and procedure notes."],
+      ["Insurance package", "Control gates, exceptions, evidence quality, and assurance notes."]
+    ],
+    scenario: {
+      title: "Cash reconciliation with JE support",
+      summary:
+        "An accounting agent drafts reconciliation and JE support; Weilliptic proves source records, reviewer edits, materiality gate, and partner signoff.",
+      kpis: [
+        ["Variance explained", "$740K"],
+        ["Reviewer edits", "11"],
+        ["Proof complete", "93%"]
+      ],
+      trail: [
+        ["Source records", "Bank statement, GL extract, and prior workpaper are seeded until accounting-system connectors exist."],
+        ["Reviewer signoff", "Seeded acceptance event tied to preparer, reviewer, and partner."],
+        ["Receipt", "Proof path is real; accounting payloads are not live yet."]
+      ]
+    }
+  },
+  legal: {
+    process: "Matter diligence issue list",
+    summary:
+      "Replay a legal agent output from source documents through citation checks, privilege boundary, attorney redlines, and defensible matter evidence.",
+    kpis: [
+      ["Matter docs reviewed", "318", "Documents used in AI-assisted work product"],
+      ["Citation gaps", "6", "Unsupported or stale references needing attorney review"],
+      ["Privilege flags", "3", "Boundary-sensitive items requiring escalation"],
+      ["Matter packs", "11", "Evidence packages ready for client or risk review"]
+    ],
+    timeline: [
+      ["Matter corpus", "Contracts, emails, exhibits, and notes are scoped to the authorized matter boundary.", "tracked"],
+      ["Agent issue list", "Agent drafts diligence summary, risk issues, and citation-backed findings.", "tracked"],
+      ["Privilege and source gate", "Privilege, citation, and client-boundary checks determine escalation path.", "attention"],
+      ["Attorney acceptance", "Attorney redlines, accepts, rejects, or escalates the AI-generated work.", "tracked"],
+      ["Receipt", "Proof binds source corpus, agent output, attorney judgment, and final work product.", "pending"],
+      ["Client package", "Export shows source support, attorney acceptance, and defensibility without raw internals.", "tracked"]
+    ],
+    controls: [
+      ["Matter boundary", "Agent access is constrained to authorized matter documents and client context."],
+      ["Citation requirement", "Every legal or factual assertion must retain source reference and confidence state."],
+      ["Attorney acceptance", "No client-facing work product is final until attorney review is captured."],
+      ["Privilege guard", "Sensitive or privileged material requires explicit handling and audit trail."]
+    ],
+    packages: [
+      ["Attorney package", "Source citations, draft issue list, redlines, final acceptance, and next steps."],
+      ["Partner package", "Matter risk, privilege flags, attorney actions, and evidence readiness."],
+      ["Client package", "Final work product support and defensible source trail."],
+      ["Risk package", "Boundary checks, exceptions, responsibility map, and receipt proof."]
+    ],
+    scenario: {
+      title: "Diligence issue list with attorney acceptance",
+      summary:
+        "A legal agent drafts issue findings; Weilliptic proves authorized source scope, citation support, attorney redlines, and final accepted work.",
+      kpis: [
+        ["Docs reviewed", "318"],
+        ["Citation gaps", "6"],
+        ["Proof complete", "87%"]
+      ],
+      trail: [
+        ["Matter scope", "Seeded source corpus until DMS/matter connectors exist."],
+        ["Attorney redline", "Seeded review action distinguishes agent draft from attorney judgment."],
+        ["Receipt", "Proof path exists, but legal corpus and review events are seeded."]
+      ]
+    }
+  },
+  healthcare: {
+    process: "Clinical note and coding support",
+    summary:
+      "Replay a clinical AI workflow from transcript and chart context through clinician edits, EHR insertion, coding support, and compliance evidence.",
+    kpis: [
+      ["Notes attested", "238", "AI-assisted notes reviewed by clinicians"],
+      ["Coding gaps", "14", "Items needing billing, documentation, or compliance review"],
+      ["PHI exceptions", "2", "Boundary-sensitive events under review"],
+      ["Evidence packs", "31", "Packages ready for compliance or payer review"]
+    ],
+    timeline: [
+      ["Encounter context", "Transcript, chart context, orders, and relevant history are scoped and source-linked.", "tracked"],
+      ["AI draft", "Assistant drafts clinical note, summary, coding support, and follow-up context.", "tracked"],
+      ["Clinical and PHI gate", "Consent, PHI boundary, coding, and clinical-risk checks determine escalation.", "attention"],
+      ["Clinician attestation", "Clinician edits, accepts, rejects, or escalates the note before EHR insertion.", "tracked"],
+      ["Receipt", "Proof binds encounter context, AI draft, clinician edits, and final note state.", "pending"],
+      ["Compliance package", "Export supports audit, payer inquiry, quality review, or incident investigation.", "tracked"]
+    ],
+    controls: [
+      ["Clinician attestation", "AI output cannot become final clinical documentation without clinician review."],
+      ["PHI boundary", "Patient and encounter context access is logged and constrained."],
+      ["Coding support gate", "Coding suggestions require source support and reviewer-visible rationale."],
+      ["EHR insertion proof", "Final note state is tied to clinician action and system insertion event."]
+    ],
+    packages: [
+      ["Clinician package", "Transcript support, draft note, edits, final note, and follow-up context."],
+      ["Compliance package", "Consent, PHI boundary, review state, coding checks, and evidence completeness."],
+      ["Payer package", "Coding support, source-backed rationale, final attestation, and receipt."],
+      ["Incident package", "Responsibility map, source context, policy gates, and proof trail."]
+    ],
+    scenario: {
+      title: "Clinical note attestation with coding support",
+      summary:
+        "A clinical assistant drafts a note and coding support; Weilliptic proves transcript context, clinician edits, PHI boundary, and EHR insertion evidence.",
+      kpis: [
+        ["Notes attested", "238"],
+        ["Coding gaps", "14"],
+        ["Proof complete", "90%"]
+      ],
+      trail: [
+        ["Encounter context", "Transcript and chart context are seeded until EHR/ambient connectors exist."],
+        ["Clinician edit", "Seeded attestation event ties final note to human judgment."],
+        ["Receipt", "Proof path exists; healthcare payloads are not live yet."]
+      ]
+    }
+  }
+};
+
 const REGULATED_PERSONA_SCENARIOS = {
   reviewer: {
     title: "Reviewer queue with evidence-backed AI work",
@@ -1344,6 +1560,10 @@ function sourceDefinition(sourceKey) {
   return SOURCE_CATALOG[sourceKey] || SOURCE_CATALOG.salesDeckSeed;
 }
 
+function verticalWorkflow() {
+  return VERTICAL_WORKFLOWS[state.vertical] || VERTICAL_WORKFLOWS.none;
+}
+
 function isRoadmapPersona() {
   return maturitySource() === "roadmap";
 }
@@ -1484,7 +1704,7 @@ function sourceLink(meta, label = "Open") {
 
 function scenario() {
   if (state.mode === "regulated") {
-    return REGULATED_PERSONA_SCENARIOS[persona().id] || REGULATED_PERSONA_SCENARIOS.reviewer;
+    return verticalWorkflow().scenario || REGULATED_PERSONA_SCENARIOS[persona().id] || REGULATED_PERSONA_SCENARIOS.reviewer;
   }
   return STAGED_SCENARIO.personas[persona().id] || STAGED_SCENARIO.personas.engineer;
 }
@@ -1575,6 +1795,7 @@ function exportBoardSummary() {
 
 function evidencePackageMarkdown() {
   const scenarioItem = scenario();
+  const workflow = verticalWorkflow();
   return `# Weilliptic Regulated AI Evidence Package
 
 Mode: ${activeMode().label}
@@ -1584,7 +1805,7 @@ Generated: ${new Date().toISOString()}
 
 ## Workflow
 
-${REGULATED_WORKFLOW.summary}
+${workflow.summary}
 
 ## Scenario
 
@@ -1594,11 +1815,11 @@ ${scenarioItem.summary}
 
 ## Package Contents
 
-${REGULATED_WORKFLOW.packages.map(([title, detail]) => `- ${title}: ${detail}`).join("\n")}
+${workflow.packages.map(([title, detail]) => `- ${title}: ${detail}`).join("\n")}
 
 ## Control Gates
 
-${REGULATED_WORKFLOW.controls.map(([title, detail]) => `- ${title}: ${detail}`).join("\n")}
+${workflow.controls.map(([title, detail]) => `- ${title}: ${detail}`).join("\n")}
 
 ## Source Truth
 
@@ -1920,13 +2141,13 @@ function regulatedWorkflowPanel() {
   if (state.mode !== "regulated") return "";
 
   const meta = panelWidgetMeta("regulatedWorkflow");
-  const workflow = REGULATED_WORKFLOW;
+  const workflow = verticalWorkflow();
   const value = (text) => (state.internalMode && state.strictLive ? "Gated" : text);
   return `
     <section class="panel regulated-panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">${escapeHtml(workflow.title)}</h2>
+          <h2 class="panel-title">${escapeHtml(REGULATED_WORKFLOW.title)}</h2>
           <p class="panel-kicker">${escapeHtml(workflow.summary)}</p>
         </div>
         ${sourceTag(meta.status)}
