@@ -6,6 +6,11 @@ const PERSONAS = [
     title: "Engineer Workbench",
     outcome: "A focused view of verifiable work, code provenance, receipts, and the next actions that protect delivery flow.",
     accent: "#0f766e",
+    wedge: "Codensics pilot",
+    buyer: "Engineer",
+    maturity: "Live POC + seeded",
+    route: "Land on personal proof, then ladder to team attribution.",
+    pilot: "One repo, one developer flow, receipt-backed accepted edits.",
     metrics: [
       ["Receipts linked", "receipts", "Codensics and Auditor evidence for recent work"],
       ["Open exceptions", "exceptions", "Items needing owner action or team review"],
@@ -32,6 +37,11 @@ const PERSONAS = [
     title: "Team Assurance",
     outcome: "Team-level delivery assurance across members, repositories, receipts, usage, exceptions, and chargeback signals.",
     accent: "#2457c5",
+    wedge: "Codensics pilot",
+    buyer: "Engineering Manager / Director",
+    maturity: "Seeded pilot lens",
+    route: "Convert developer evidence into delegation, exception routing, and chargeback questions.",
+    pilot: "One team, one sprint, accepted edits and receipt coverage by member.",
     metrics: [
       ["Team receipts", "receipts", "Verifiable delivery artifacts across the team"],
       ["Members mapped", "members", "Wallet and org membership coverage"],
@@ -58,6 +68,11 @@ const PERSONAS = [
     title: "Engineering Governance",
     outcome: "An executive operating view for platform health, provenance coverage, applet inventory, and engineering risk.",
     accent: "#6b46c1",
+    wedge: "Codensics to Control Plane",
+    buyer: "VP Engineering / CTO",
+    maturity: "Live POC + seeded",
+    route: "Start with AI engineering accountability; expand to one record across tools and releases.",
+    pilot: "Release evidence summary for one repo with proof drilldowns.",
     metrics: [
       ["Contracts", "contracts", "Smart contracts and applets available to the enterprise"],
       ["Nodes online", "nodes", "Senate and pod node footprint"],
@@ -84,6 +99,11 @@ const PERSONAS = [
     title: "AI Assurance",
     outcome: "A command surface for agentic workflow assurance, MCP usage, receipts, tool provenance, and model-driven work.",
     accent: "#0e7490",
+    wedge: "Control Plane",
+    buyer: "Chief AI Officer",
+    maturity: "Roadmap vision",
+    route: "Lead only when the exec already owns AI sprawl and board governance.",
+    pilot: "Roadmap until multiple agents, tools, identities, and policies are instrumented.",
     metrics: [
       ["Agent runs", "runs", "AI, MCP, and smart-executable activity"],
       ["Receipts", "receipts", "Verifiable proof for AI-assisted work"],
@@ -110,6 +130,11 @@ const PERSONAS = [
     title: "Enterprise Integration",
     outcome: "A technology operations view of app availability, identity mapping, service footprint, and integration readiness.",
     accent: "#277c45",
+    wedge: "Control Plane",
+    buyer: "CIO",
+    maturity: "Roadmap vision",
+    route: "Position above identity, SIEM, and GRC as the evidence layer, not another gateway.",
+    pilot: "Roadmap until enterprise identity and evidence-sink integrations are wired.",
     metrics: [
       ["Apps online", "applets", "Marauder, Codensics, Insights, and Icarus endpoint readiness"],
       ["Org coverage", "members", "Mapped wallet, org, and Entra-style membership"],
@@ -136,6 +161,11 @@ const PERSONAS = [
     title: "Security Assurance",
     outcome: "Risk-centered visibility into receipts, permissions, provenance gaps, validation state, and audit readiness.",
     accent: "#b42318",
+    wedge: "Provenance / Receipts",
+    buyer: "CISO + audit/risk",
+    maturity: "Seeded replay",
+    route: "Prove one high-risk decision can be reconstructed, then expand to continuous controls.",
+    pilot: "One examiner replay anchored to receipts and transaction proof.",
     metrics: [
       ["Receipts", "receipts", "Audit-ready evidence captured by platform workflows"],
       ["Risk items", "exceptions", "Validation, identity, or provenance issues"],
@@ -162,6 +192,11 @@ const PERSONAS = [
     title: "Cost and Tokenomics",
     outcome: "Financial visibility into usage, billing, WUSD movement, team chargeback, and AI workflow unit economics.",
     accent: "#b7791f",
+    wedge: "Codensics",
+    buyer: "CFO / FinOps",
+    maturity: "Seeded chargeback",
+    route: "Use spend pain to co-sponsor the engineering pilot with VP Eng / CTO.",
+    pilot: "One team, one repo, one chargeback report tied to accepted AI work.",
     metrics: [
       ["Billable usage", "spend", "Auditor and Codensics usage for finance reporting"],
       ["Cost centers", "members", "Teams, orgs, and wallet groups mapped for chargeback"],
@@ -282,6 +317,7 @@ function metricValue(kind) {
   const multiplier = persona().id === "cfo" ? 1.22 : persona().id === "ciso" ? 0.88 : 1;
 
   if (state.strictLive && !LIVE_METRIC_KINDS.includes(kind)) return "Gated";
+  if (maturitySource() === "roadmap" && !LIVE_METRIC_KINDS.includes(kind)) return "Roadmap";
   if (kind === "contracts") return total.contracts || contracts().length;
   if (kind === "nodes") return total.nodes || 0;
   if (kind === "pods") return total.pods || 0;
@@ -308,26 +344,39 @@ function statusState() {
 }
 
 function sourceTag(source) {
-  if (source === "live") return `<span class="tag live">Live</span>`;
-  if (source === "gated") return `<span class="tag gated">Wallet gated</span>`;
-  return `<span class="tag demo">Design target</span>`;
+  if (source === "live") return `<span class="tag live">LIVE</span>`;
+  if (source === "gated") return `<span class="tag gated">GATED</span>`;
+  if (source === "roadmap") return `<span class="tag roadmap">ROADMAP</span>`;
+  return `<span class="tag seeded">SEEDED</span>`;
+}
+
+function maturitySource() {
+  const value = persona().maturity.toLowerCase();
+  if (value.includes("roadmap")) return "roadmap";
+  if (value.includes("live")) return "live";
+  return "seeded";
+}
+
+function metricSource(kind) {
+  if (LIVE_METRIC_KINDS.includes(kind) && state.snapshot?.source === "live") return "live";
+  if (state.strictLive) return "gated";
+  if (maturitySource() === "roadmap") return "roadmap";
+  return "seeded";
 }
 
 function metricCards() {
   return persona()
     .metrics.map(([label, kind, detail]) => {
       const value = metricValue(kind);
-      const source =
-        LIVE_METRIC_KINDS.includes(kind) && state.snapshot?.source === "live"
-          ? "live"
-          : state.strictLive
-            ? "gated"
-            : "model";
+      const source = metricSource(kind);
       return `
         <section class="metric-card" style="--accent: ${persona().accent}">
-          <p class="metric-label">${escapeHtml(label)}</p>
+          <div class="metric-topline">
+            <p class="metric-label">${escapeHtml(label)}</p>
+            ${sourceTag(source)}
+          </div>
           <div class="metric-value">${escapeHtml(value)}</div>
-          <div class="metric-foot"><strong>${source === "live" ? "Live" : source === "gated" ? "Gated" : "Modeled"}</strong> ${escapeHtml(detail)}</div>
+          <div class="metric-foot">${escapeHtml(detail)}</div>
         </section>
       `;
     })
@@ -341,10 +390,10 @@ function topologyPanel() {
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Operating Picture</h2>
-          <p class="panel-kicker">Platform facts from the local Weilliptic install and persona-level interpretation.</p>
+          <h2 class="panel-title">Platform Health</h2>
+          <p class="panel-kicker">Chain/platform primitives from the local POC. These are not adoption, productivity, or spend metrics.</p>
         </div>
-        ${sourceTag(state.snapshot?.source === "live" ? "live" : "model")}
+        ${sourceTag(state.snapshot?.source === "live" ? "live" : "seeded")}
       </div>
       <div class="topology">
         ${[
@@ -410,7 +459,7 @@ function chartPanel() {
           <h2 class="panel-title">Signal Mix</h2>
           <p class="panel-kicker">Relative focus areas for this persona dashboard.</p>
         </div>
-        ${sourceTag("model")}
+        ${sourceTag(maturitySource() === "roadmap" ? "roadmap" : "seeded")}
       </div>
       <div class="chart" aria-label="Persona signal mix chart">
         ${labels
@@ -460,6 +509,42 @@ function sourcePanel() {
                   <div class="source-detail">${escapeHtml(detail)}</div>
                 </div>
                 ${sourceTag(source)}
+              </li>
+            `
+          )
+          .join("")}
+      </ul>
+    </section>
+  `;
+}
+
+function salesMotionPanel() {
+  const p = persona();
+  const rows = [
+    ["Wedge", p.wedge],
+    ["Primary buyer", p.buyer],
+    ["Route", p.route],
+    ["Pilot", p.pilot]
+  ];
+
+  return `
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Demo Ladder</h2>
+          <p class="panel-kicker">Sales motion from the decks, constrained by product truth.</p>
+        </div>
+        ${sourceTag(maturitySource())}
+      </div>
+      <ul class="source-list">
+        ${rows
+          .map(
+            ([name, detail]) => `
+              <li class="source-row motion-row">
+                <div>
+                  <div class="source-name">${escapeHtml(name)}</div>
+                  <div class="source-detail">${escapeHtml(detail)}</div>
+                </div>
               </li>
             `
           )
@@ -658,6 +743,11 @@ function render() {
             <p class="eyebrow">${escapeHtml(p.name)} dashboard</p>
             <h1 class="page-title">${escapeHtml(p.title)}</h1>
             <p class="page-subtitle">${escapeHtml(p.outcome)}</p>
+            <div class="title-badges">
+              ${sourceTag(maturitySource())}
+              <span class="tag">${escapeHtml(p.wedge)}</span>
+              <span class="tag">${escapeHtml(p.buyer)}</span>
+            </div>
           </div>
           <div class="actions">
             <div class="segments" aria-label="Time range">
@@ -687,6 +777,7 @@ function render() {
             ${chartPanel()}
           </div>
           <div>
+            ${salesMotionPanel()}
             ${sourcePanel()}
             ${decisionPanel()}
             ${contractsPanel()}

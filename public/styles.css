@@ -228,6 +228,13 @@ textarea {
   line-height: 1.45;
 }
 
+.title-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -316,8 +323,15 @@ textarea {
   padding: 16px;
 }
 
-.metric-label {
+.metric-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   min-height: 34px;
+}
+
+.metric-label {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
@@ -400,11 +414,18 @@ textarea {
   color: var(--green);
 }
 
+.tag.seeded,
 .tag.demo,
 .tag.gated {
   border-color: #ecd7a7;
   background: #fff8e8;
   color: var(--amber);
+}
+
+.tag.roadmap {
+  border-color: #d3c7ef;
+  background: #f6f1ff;
+  color: var(--violet);
 }
 
 .topology {
@@ -498,6 +519,10 @@ textarea {
 .source-row {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+}
+
+.motion-row {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .source-name,

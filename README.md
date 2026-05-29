@@ -22,6 +22,7 @@ http://localhost:4174
 - Sanitizes contract data before sending it to the browser.
 - Falls back to design data if some local Weilliptic services are not reachable.
 - Stores advisory notes in browser `localStorage` and exports them as JSON.
+- Adds sales-motion and maturity labels derived from the internal sales decks; see `docs/progressive-demo-ladder.md`.
 
 ## Local API Inputs
 
