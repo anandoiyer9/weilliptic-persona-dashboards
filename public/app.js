@@ -760,6 +760,12 @@ const PANEL_WIDGET_SOURCES = {
     status: "seeded",
     evidence: "Seeded drilldown rows over the shared evidence spine until repo, wallet, and billing joins are live."
   },
+  forensicReplay: {
+    label: "Forensic Replay",
+    source: "sentinelTransactions",
+    status: "real-empty",
+    evidence: "Replay uses the real transaction proof path; local business payloads are seeded until security and workflow stores are wired."
+  },
   evidencePackage: {
     label: "Evidence Package",
     source: "salesDeckSeed",
@@ -1287,6 +1293,75 @@ const REGULATED_WORKFLOW = {
   ]
 };
 
+const SECURITY_REPLAY = {
+  title: "Auth Change Forensic Replay",
+  summary:
+    "A security review path for one sensitive AI-assisted code change, tying actor identity, tool action, human acceptance, commit, and proof state into one investigation record.",
+  incident: "INC-AI-0427",
+  scope: "payments/auth-service",
+  kpis: [
+    ["Sensitive change", "Auth gateway", "Privileged code path"],
+    ["Actor confidence", "High", "Wallet session needs final owner sync"],
+    ["Review state", "Accepted", "Senior reviewer attached"],
+    ["Proof state", "Pending", "Transaction endpoint is real-empty"]
+  ],
+  rows: [
+    {
+      stage: "Actor",
+      subject: "Maya Chen",
+      detail: "WAuth wallet session linked to payments engineer profile.",
+      evidence: "Wallet identity",
+      status: "attention"
+    },
+    {
+      stage: "Tool action",
+      subject: "Claude Code",
+      detail: "Generated auth gateway hardening edits inside approved repo scope.",
+      evidence: "Tool/action record",
+      status: "tracked"
+    },
+    {
+      stage: "Policy gate",
+      subject: "Privileged auth change",
+      detail: "Sensitive path required senior review and release monitor attachment.",
+      evidence: "Policy context",
+      status: "attention"
+    },
+    {
+      stage: "Human acceptance",
+      subject: "Jordan Lee",
+      detail: "Senior reviewer accepted edited diff after test evidence was attached.",
+      evidence: "Acceptance record",
+      status: "tracked"
+    },
+    {
+      stage: "Commit",
+      subject: "a81f0c9",
+      detail: "Commit included auth/gateway.ts and auth/session.ts changes.",
+      evidence: "Git artifact",
+      status: "tracked"
+    },
+    {
+      stage: "Receipt",
+      subject: "Marauder proof row",
+      detail: "ListTransactions is queryable locally; this install has no transaction rows.",
+      evidence: "Receipt proof",
+      status: "pending"
+    }
+  ],
+  actions: [
+    ["Close owner sync", "Resolve wallet-to-human session mapping before incident close."],
+    ["Attach policy note", "Record why the privileged auth path was approved for release."],
+    ["Open proof view", "Use Marauder to validate receipt state once transaction rows exist."]
+  ]
+};
+
+const REGULATED_REPLAY_ACTIONS = [
+  ["Approve with evidence", "Complete reviewer acceptance and attach the exported evidence package to the system of record."],
+  ["Escalate exceptions", "Route source, boundary, or approval gaps to the accountable owner before final decision."],
+  ["Prove after the fact", "Replay the exact source, agent output, human judgment, and proof state for audit or dispute review."]
+];
+
 const VERTICAL_WORKFLOWS = {
   none: {
     process: "AI-assisted decision evidence",
@@ -1713,6 +1788,7 @@ function defaultDetailView() {
   if (state.mode === "regulated") return "regulated-replay";
   if (persona().id === "cto") return "cto-release";
   if (persona().id === "cfo") return "cfo-spend";
+  if (persona().id === "ciso") return "security-replay";
   return "";
 }
 
@@ -1723,6 +1799,7 @@ function activeDetailView() {
   if (state.mode === "regulated" && ["regulated-replay", "security-replay"].includes(state.detailView)) return state.detailView;
   if (persona().id === "cto" && state.detailView === "cto-release") return state.detailView;
   if (persona().id === "cfo" && state.detailView === "cfo-spend") return state.detailView;
+  if (persona().id === "ciso" && state.detailView === "security-replay") return state.detailView;
   return fallback;
 }
 
@@ -2501,6 +2578,93 @@ function operatorDrilldownPanel() {
   return "";
 }
 
+function securityReplayPanel() {
+  if (persona().id !== "ciso" || state.mode === "regulated") return "";
+
+  const meta = panelWidgetMeta("forensicReplay");
+  return `
+    <section class="panel regulated-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${escapeHtml(SECURITY_REPLAY.title)}</h2>
+          <p class="panel-kicker">${escapeHtml(SECURITY_REPLAY.summary)}</p>
+        </div>
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          <button class="action-button primary" data-detail="security-replay">Replay detail</button>
+        </div>
+      </div>
+      <div class="regulated-hero">
+        <div>
+          <div class="release-label">${escapeHtml(SECURITY_REPLAY.scope)}</div>
+          <h3>${escapeHtml(SECURITY_REPLAY.incident)}</h3>
+          <p>Investigate one sensitive AI-assisted auth change from actor and tool action through acceptance, commit, and proof readiness.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="action-button" href="${escapeHtml(APP_LINKS.marauder)}" target="_blank" rel="noreferrer">Proof view</a>
+          <a class="action-button" href="${escapeHtml(APP_LINKS.insights)}" target="_blank" rel="noreferrer">Identity map</a>
+        </div>
+      </div>
+      ${drilldownKpis(SECURITY_REPLAY.kpis)}
+      ${internalSourceLine(meta, false)}
+    </section>
+  `;
+}
+
+function securityReplayDetailPanel() {
+  if (activeDetailView() !== "security-replay" || persona().id !== "ciso" || state.mode === "regulated") return "";
+
+  const meta = panelWidgetMeta("forensicReplay");
+  return `
+    <section class="panel detail-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Investigation Trail</h2>
+          <p class="panel-kicker">What happened, who accepted it, what changed, and what proof is still pending.</p>
+        </div>
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          <a class="action-button" href="${escapeHtml(APP_LINKS.marauder)}" target="_blank" rel="noreferrer">Marauder</a>
+          <a class="action-button" href="${escapeHtml(APP_LINKS.codensics)}" target="_blank" rel="noreferrer">Code provenance</a>
+        </div>
+      </div>
+      <div class="detail-table replay-detail-table" role="table" aria-label="Security investigation trail">
+        <div class="detail-row detail-head" role="row">
+          <span>Stage</span>
+          <span>Subject</span>
+          <span>Evidence</span>
+          <span>Finding</span>
+          <span>Status</span>
+        </div>
+        ${SECURITY_REPLAY.rows
+          .map(
+            (row) => `
+              <div class="detail-row" role="row">
+                <span><strong>${escapeHtml(row.stage)}</strong></span>
+                <span>${escapeHtml(row.subject)}</span>
+                <span>${escapeHtml(row.evidence)}</span>
+                <span>${escapeHtml(row.detail)}</span>
+                <span>${drilldownStatus(row.status)}</span>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="detail-split">
+        <div>
+          <div class="release-label">Forensic path</div>
+          ${drilldownTrail(SECURITY_REPLAY.rows.map((row) => [row.stage, row.detail]))}
+        </div>
+        <div>
+          <div class="release-label">Closeout actions</div>
+          ${drilldownActionList(SECURITY_REPLAY.actions)}
+        </div>
+      </div>
+      ${internalSourceLine(meta, false)}
+    </section>
+  `;
+}
+
 function regulatedWorkflowPanel() {
   if (state.mode !== "regulated") return "";
 
@@ -2522,7 +2686,10 @@ function regulatedWorkflowPanel() {
           <h3>${escapeHtml(workflow.process)}</h3>
           <p>${escapeHtml(pageSubtitleText(persona()))}</p>
         </div>
-        <button class="action-button primary" data-action="export-evidence">Export package</button>
+        <div class="hero-actions">
+          <button class="action-button primary" data-detail="regulated-replay">Replay detail</button>
+          <button class="action-button" data-action="export-evidence">Export package</button>
+        </div>
       </div>
       <div class="regulated-kpis">
         ${workflow.kpis
@@ -2583,6 +2750,70 @@ function regulatedWorkflowPanel() {
               )
               .join("")}
           </ul>
+        </div>
+      </div>
+      ${internalSourceLine(meta, false)}
+    </section>
+  `;
+}
+
+function regulatedReplayDetailPanel() {
+  if (state.mode !== "regulated") return "";
+
+  const meta = panelWidgetMeta("forensicReplay");
+  const workflow = verticalWorkflow();
+  const actors = ["Source owner", "Agent runtime", "Control owner", "Human reviewer", "Proof service", "Evidence consumer"];
+  const rows = workflow.timeline.map(([label, detail, status], index) => ({
+    stage: label,
+    actor: actors[index] || "Workflow owner",
+    evidence: index === 4 ? "Receipt proof" : index === 5 ? "Export package" : "Evidence spine",
+    detail,
+    status
+  }));
+  return `
+    <section class="panel detail-panel replay-detail-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${escapeHtml(activeVertical().label)} Replay Detail</h2>
+          <p class="panel-kicker">The vertical workflow view keeps the same horizontal evidence spine while changing the facts, owners, and approval path.</p>
+        </div>
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          <a class="action-button" href="${escapeHtml(APP_LINKS.icarus)}" target="_blank" rel="noreferrer">Agent runs</a>
+          <a class="action-button" href="${escapeHtml(APP_LINKS.marauder)}" target="_blank" rel="noreferrer">Proof view</a>
+        </div>
+      </div>
+      ${drilldownKpis(workflow.kpis)}
+      <div class="detail-table replay-detail-table" role="table" aria-label="Regulated workflow replay detail">
+        <div class="detail-row detail-head" role="row">
+          <span>Stage</span>
+          <span>Owner</span>
+          <span>Evidence</span>
+          <span>Replay note</span>
+          <span>Status</span>
+        </div>
+        ${rows
+          .map(
+            (row) => `
+              <div class="detail-row" role="row">
+                <span><strong>${escapeHtml(row.stage)}</strong></span>
+                <span>${escapeHtml(row.actor)}</span>
+                <span>${escapeHtml(row.evidence)}</span>
+                <span>${escapeHtml(row.detail)}</span>
+                <span>${drilldownStatus(row.status)}</span>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="detail-split">
+        <div>
+          <div class="release-label">Control path</div>
+          ${drilldownTrail(workflow.controls)}
+        </div>
+        <div>
+          <div class="release-label">Replay actions</div>
+          ${drilldownActionList(REGULATED_REPLAY_ACTIONS)}
         </div>
       </div>
       ${internalSourceLine(meta, false)}
@@ -3077,6 +3308,7 @@ function mainColumnPanels() {
   if (state.mode === "regulated") {
     return `
       ${regulatedWorkflowPanel()}
+      ${regulatedReplayDetailPanel()}
       ${sharedPanels}
       ${platform}
     `;
@@ -3095,6 +3327,15 @@ function mainColumnPanels() {
     return `
       ${releaseEvidencePanel()}
       ${operatorDrilldownPanel()}
+      ${sharedPanels}
+      ${platform}
+    `;
+  }
+
+  if (persona().id === "ciso") {
+    return `
+      ${securityReplayPanel()}
+      ${securityReplayDetailPanel()}
       ${sharedPanels}
       ${platform}
     `;
