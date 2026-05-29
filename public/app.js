@@ -465,8 +465,181 @@ const PANEL_WIDGET_SOURCES = {
     source: "sentinelTransactions",
     status: "real-empty",
     evidence: "ListTransactions is a real local API. This install currently returns no rows."
+  },
+  seededScenario: {
+    label: "Pilot Scenario",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Canonical seeded demo scenario used consistently across persona lenses."
+  },
+  evidenceSpine: {
+    label: "Evidence Spine",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Shared evidence graph shape; joins become live as off-chain stores are wired."
   }
 };
+
+const STAGED_SCENARIO = {
+  org: {
+    engineers: 120,
+    tools: 4,
+    monthlySpend: "$72K/mo",
+    teamSprintSpend: "$8.4K/sprint",
+    acceptedPrs: 43,
+    acceptedEdits: 312,
+    release: "2026.05.24",
+    aiLines: "31%",
+    receiptCoverage: "92%",
+    highRiskGaps: 2
+  },
+  personas: {
+    engineer: {
+      title: "Auth-service PR with receipt-backed accepted edits",
+      summary:
+        "Show one developer what is provable about their AI-assisted work before the reviewer asks.",
+      kpis: [
+        ["Accepted edits", "12"],
+        ["Receipt coverage", "92%"],
+        ["Missing links", "2"]
+      ],
+      trail: [
+        ["Prompt hash", "Seeded until Codensics prompt/action records are queryable."],
+        ["Accepted edit", "Seeded acceptance event tied to repo, file, and reviewer."],
+        ["Receipt proof", "Real proof path exists, but ListTransactions is empty in this install."]
+      ]
+    },
+    director: {
+      title: "Team A sprint evidence and delegation queue",
+      summary:
+        "Use one team sprint to show where receipts, accepted edits, and spend attribution break down.",
+      kpis: [
+        ["Accepted PRs", "43"],
+        ["Accepted edits", "312"],
+        ["Sprint spend", "$8.4K"]
+      ],
+      trail: [
+        ["Team rollup", "Seeded member and repo grouping until Pensieve org mapping is wired."],
+        ["Exception routing", "Seeded queue ranks gaps by owner proximity and release risk."],
+        ["Chargeback hint", "Seeded finance view tied to the same Team A evidence."]
+      ]
+    },
+    cto: {
+      title: "Release 2026.05.24 board evidence summary",
+      summary:
+        "The executive money shot: one release, AI-authored lines, acceptance, commits, and proof drilldowns.",
+      kpis: [
+        ["AI-authored lines", "31%"],
+        ["Receipt coverage", "92%"],
+        ["High-risk gaps", "2"]
+      ],
+      trail: [
+        ["Release view", "Seeded release object until Git/CI joins are available."],
+        ["Proof drilldown", "Deep link to Marauder for transaction proof once rows exist."],
+        ["Portfolio ask", "Rank integrations that convert seeded coverage into live coverage."]
+      ]
+    },
+    cfo: {
+      title: "Team-level AI spend with chargeback candidates",
+      summary:
+        "Make the CFO story concrete: what spend can be allocated, what is waste, and what lacks ownership.",
+      kpis: [
+        ["Org spend", "$72K/mo"],
+        ["Team A", "$8.4K"],
+        ["Waste candidate", "Team B"]
+      ],
+      trail: [
+        ["Usage allocation", "Seeded until billing and token history are wallet-queryable."],
+        ["Output linkage", "Seeded accepted PR/edit joins prevent spend-only theater."],
+        ["Control gap", "Unmapped wallets become finance exceptions, not hidden assumptions."]
+      ]
+    },
+    ciso: {
+      title: "Auth-change incident replay",
+      summary:
+        "A forensic walkthrough for one sensitive change, with clear separation between proof path and seeded context.",
+      kpis: [
+        ["Sensitive repo", "Auth"],
+        ["Receipt state", "0 live rows"],
+        ["Replay gaps", "2"]
+      ],
+      trail: [
+        ["Identity", "Wallet-to-human mapping remains gated."],
+        ["Transaction", "ListTransactions is queryable but currently empty."],
+        ["Control evidence", "Seeded policy and incident context until security integrations exist."]
+      ]
+    },
+    cio: {
+      title: "Enterprise integration readiness",
+      summary:
+        "A roadmap lens for identity, code, finance, and security system coverage without pretending it is live.",
+      kpis: [
+        ["Apps found", "4"],
+        ["Identity", "Gated"],
+        ["SIEM/GRC", "Roadmap"]
+      ],
+      trail: [
+        ["Local apps", "Live applet discovery is working."],
+        ["Identity join", "Requires wallet/session and enterprise IdP wiring."],
+        ["Evidence sinks", "SIEM, GRC, and data warehouse exports are roadmap."]
+      ]
+    },
+    caio: {
+      title: "Agentic workflow assurance vision",
+      summary:
+        "A roadmap lens for model/tool/agent accountability once Icarus and MCP execution history are queryable.",
+      kpis: [
+        ["Tools", "4"],
+        ["Agent runs", "Roadmap"],
+        ["Policy gates", "Roadmap"]
+      ],
+      trail: [
+        ["Tool identity", "Seeded until tool and model metadata are queryable."],
+        ["Agent receipt", "Requires Icarus/MCP run history and receipt joins."],
+        ["Governance", "Roadmap policy state stays visually marked as roadmap."]
+      ]
+    }
+  }
+};
+
+const EVIDENCE_SPINE = [
+  {
+    label: "Actor / wallet",
+    status: "gated",
+    source: "pensieveWallet",
+    detail: "Wallet-to-human and team context."
+  },
+  {
+    label: "Tool / action",
+    status: "seeded",
+    source: "icarusWallet",
+    detail: "Codex, Claude Code, Cursor, Copilot, or MCP workflow."
+  },
+  {
+    label: "Accepted edit",
+    status: "seeded",
+    source: "codensicsWallet",
+    detail: "Human acceptance event tied to repo and file."
+  },
+  {
+    label: "Receipt / transaction",
+    status: "real-empty",
+    source: "sentinelTransactions",
+    detail: "Proof anchor; live once transactions exist."
+  },
+  {
+    label: "Commit / release",
+    status: "seeded",
+    source: "salesDeckSeed",
+    detail: "Git and CI joins for release evidence."
+  },
+  {
+    label: "Cost / allocation",
+    status: "seeded",
+    source: "auditorWallet",
+    detail: "Usage, burn, and chargeback mapping."
+  }
+];
 
 function app() {
   return document.querySelector("#app");
@@ -646,6 +819,10 @@ function sourceLink(meta, label = "Open") {
   return `<a class="source-link" href="${escapeHtml(meta.source.link)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`;
 }
 
+function scenario() {
+  return STAGED_SCENARIO.personas[persona().id] || STAGED_SCENARIO.personas.engineer;
+}
+
 function metricCards() {
   return persona()
     .metrics.map(([label, kind, detail]) => {
@@ -703,6 +880,97 @@ function topologyPanel() {
       <div class="panel-source">
         <span>${escapeHtml(widgetSourceLine(meta))}</span>
         ${sourceLink(meta)}
+      </div>
+    </section>
+  `;
+}
+
+function scenarioPanel() {
+  const item = scenario();
+  const meta = panelWidgetMeta("seededScenario");
+  return `
+    <section class="panel scenario-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Pilot Scenario</h2>
+          <p class="panel-kicker">A coherent staged story over the live local POC base.</p>
+        </div>
+        ${sourceTag(meta.status)}
+      </div>
+      <div class="scenario-head">
+        <h3>${escapeHtml(item.title)}</h3>
+        <p>${escapeHtml(item.summary)}</p>
+      </div>
+      <div class="scenario-kpis">
+        ${item.kpis
+          .map(
+            ([label, value]) => `
+              <div class="scenario-kpi">
+                <span>${escapeHtml(label)}</span>
+                <strong>${escapeHtml(value)}</strong>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <ul class="scenario-trail">
+        ${item.trail
+          .map(
+            ([label, detail]) => `
+              <li>
+                <span>${escapeHtml(label)}</span>
+                <p>${escapeHtml(detail)}</p>
+              </li>
+            `
+          )
+          .join("")}
+      </ul>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+      </div>
+    </section>
+  `;
+}
+
+function evidenceSpinePanel() {
+  const meta = panelWidgetMeta("evidenceSpine");
+  const steps = EVIDENCE_SPINE.map((step) => {
+    const status = step.label === "Receipt / transaction" ? transactionWidgetStatus() : widgetStatus(step.status);
+    const source = sourceDefinition(step.source);
+    return {
+      ...step,
+      status,
+      source
+    };
+  });
+
+  return `
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Shared Evidence Spine</h2>
+          <p class="panel-kicker">One truth model, many persona lenses. Seeded joins are visible until they become live.</p>
+        </div>
+        ${sourceTag(meta.status)}
+      </div>
+      <div class="spine">
+        ${steps
+          .map(
+            (step) => `
+              <article class="spine-node">
+                <div class="spine-top">
+                  <h3>${escapeHtml(step.label)}</h3>
+                  ${sourceTag(step.status)}
+                </div>
+                <p>${escapeHtml(step.detail)}</p>
+                <span>${escapeHtml(step.source.label)}</span>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
       </div>
     </section>
   `;
@@ -791,7 +1059,9 @@ function sourcePanel() {
       "appletInventory",
       "localApps",
       "advisoryNotes",
-      "transactionProof"
+      "transactionProof",
+      "seededScenario",
+      "evidenceSpine"
     ].map((key) => {
       const meta = panelWidgetMeta(key);
       return { label: meta.label, meta };
@@ -1164,6 +1434,8 @@ function render() {
         <div class="dashboard-grid">
           <div>
             ${topologyPanel()}
+            ${scenarioPanel()}
+            ${evidenceSpinePanel()}
             ${insightPanel()}
             ${chartPanel()}
           </div>

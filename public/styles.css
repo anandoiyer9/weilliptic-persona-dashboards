@@ -505,6 +505,130 @@ textarea {
   background: var(--accent, var(--blue));
 }
 
+.scenario-panel {
+  border-color: color-mix(in srgb, var(--accent, var(--blue)) 28%, var(--line));
+}
+
+.scenario-head {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfe;
+}
+
+.scenario-head h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.scenario-head p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.scenario-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.scenario-kpi {
+  min-height: 70px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfe;
+}
+
+.scenario-kpi span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.scenario-kpi strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.scenario-trail {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenario-trail li {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfe;
+}
+
+.scenario-trail span {
+  font-size: 12px;
+  font-weight: 780;
+}
+
+.scenario-trail p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.spine {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.spine-node {
+  min-height: 138px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfe;
+}
+
+.spine-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.spine-node h3 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.spine-node p {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.38;
+}
+
+.spine-node > span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .insight-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -721,7 +845,8 @@ textarea {
   }
 
   .topology,
-  .insight-grid {
+  .insight-grid,
+  .spine {
     grid-template-columns: 1fr;
   }
 }
@@ -733,7 +858,12 @@ textarea {
   }
 
   .source-row,
-  .link-row {
+  .link-row,
+  .scenario-trail li {
+    grid-template-columns: 1fr;
+  }
+
+  .scenario-kpis {
     grid-template-columns: 1fr;
   }
 

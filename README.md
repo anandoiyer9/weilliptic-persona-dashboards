@@ -24,6 +24,7 @@ http://localhost:4174
 - Stores advisory notes in browser `localStorage` and exports them as JSON.
 - Adds sales-motion and maturity labels derived from the internal sales decks; see `docs/progressive-demo-ladder.md`.
 - Adds a widget-level source matrix with `LIVE`, `REAL_EMPTY`, `GATED`, `SEEDED`, and `ROADMAP` labeling; see `docs/widget-source-matrix.md`.
+- Adds a coherent staged scenario across personas, using one seeded evidence graph instead of disconnected mock dashboards; see `docs/staged-demo-scenario.md`.
 
 ## Local API Inputs
 
