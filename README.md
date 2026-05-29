@@ -18,7 +18,11 @@ http://localhost:4174
 
 Customer-facing routes:
 
+- Demo launcher: `http://localhost:4174/?launcher=1`
 - Base persona demo: `http://localhost:4174/`
+- CTO release room: `http://localhost:4174/?persona=cto`
+- CFO investment control: `http://localhost:4174/?persona=cfo`
+- CISO forensic replay: `http://localhost:4174/?persona=ciso`
 - Regulated horizontal demo: `http://localhost:4174/?mode=regulated`
 - Insurance claims demo: `http://localhost:4174/?mode=regulated&vertical=insurance`
 - Accounting and audit demo: `http://localhost:4174/?mode=regulated&vertical=accounting`
@@ -35,7 +39,7 @@ Internal source-truth mode:
 - Provides regulated demo personas: Reviewer, Business Owner, Compliance, Legal, Insurer, and CISO.
 - Defaults to a customer-facing dashboard surface with internal source/provenance scaffolding hidden.
 - Supports an internal engineering view at `http://localhost:4174/?internal=1` with source labels, the source matrix, and demo ladder visible.
-- Supports shareable demo profiles through `mode=regulated` and `vertical=insurance|accounting|legal|healthcare`.
+- Supports shareable demo profiles through `persona=cto|cfo|ciso`, `mode=regulated`, and `vertical=insurance|accounting|legal|healthcare`.
 - Calls the local Sentinel API at `https://sentinel-local.unweil.me/rest`.
 - Discovers local applet addresses through the installed Marauder, Codensics, Pensieve, and Icarus apps.
 - Sanitizes contract data before sending it to the browser.

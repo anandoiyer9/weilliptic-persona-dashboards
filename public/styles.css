@@ -203,6 +203,100 @@ textarea {
   padding: 22px;
 }
 
+.launcher-page {
+  min-height: 100vh;
+  padding: 28px;
+  background:
+    linear-gradient(180deg, rgba(1, 108, 107, 0.13), transparent 280px),
+    var(--bg);
+}
+
+.launcher-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: end;
+  max-width: 1280px;
+  margin: 0 auto 18px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.launcher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.launcher-card {
+  min-height: 238px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+.launcher-card:hover {
+  border-color: var(--teal);
+  background: var(--surface-muted);
+}
+
+.launcher-card span {
+  display: block;
+  color: var(--teal-soft);
+  font-size: 11px;
+  font-weight: 780;
+  text-transform: uppercase;
+}
+
+.launcher-card h2 {
+  margin: 10px 0 0;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.launcher-card p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.launcher-card ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.launcher-card li {
+  min-height: 24px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 720;
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -1533,6 +1627,10 @@ textarea {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .launcher-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .release-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1591,6 +1689,20 @@ textarea {
     flex-direction: column;
   }
 
+  .launcher-page {
+    padding: 14px;
+  }
+
+  .launcher-hero {
+    grid-template-columns: 1fr;
+    align-items: start;
+    padding: 16px;
+  }
+
+  .launcher-actions {
+    justify-content: flex-start;
+  }
+
   .actions {
     justify-content: flex-start;
   }
@@ -1617,7 +1729,8 @@ textarea {
 
 @media (max-width: 560px) {
   .persona-list,
-  .metric-grid {
+  .metric-grid,
+  .launcher-grid {
     grid-template-columns: 1fr;
   }
 

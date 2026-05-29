@@ -486,11 +486,17 @@ const INTERNAL_MODE = params.get("internal") === "1" || window.location.hash ===
 const INITIAL_MODE = DEMO_MODES[params.get("mode")] ? params.get("mode") : "generic";
 const VALID_DETAIL_VIEWS = ["cto-release", "cfo-spend", "regulated-replay", "security-replay"];
 const INITIAL_DETAIL_VIEW = VALID_DETAIL_VIEWS.includes(params.get("detail")) ? params.get("detail") : "";
+const INITIAL_LAUNCHER = params.get("launcher") === "1";
 const INITIAL_VERTICAL =
   INITIAL_MODE === "regulated" && VERTICAL_PROFILES[params.get("vertical")]
     ? params.get("vertical")
     : "none";
-const INITIAL_PERSONA_ID = INITIAL_MODE === "regulated" ? "reviewer" : "engineer";
+const REQUESTED_PERSONA_ID = params.get("persona");
+const INITIAL_PERSONA_ID = personaListForMode(INITIAL_MODE).some((item) => item.id === REQUESTED_PERSONA_ID)
+  ? REQUESTED_PERSONA_ID
+  : INITIAL_MODE === "regulated"
+    ? "reviewer"
+    : "engineer";
 
 const state = {
   personaId: INITIAL_PERSONA_ID,
@@ -498,6 +504,7 @@ const state = {
   mode: INITIAL_MODE,
   vertical: INITIAL_VERTICAL,
   detailView: INITIAL_DETAIL_VIEW,
+  launcher: INITIAL_LAUNCHER,
   internalMode: INTERNAL_MODE,
   strictLive: false,
   snapshot: FALLBACK_SNAPSHOT,
@@ -1671,6 +1678,79 @@ const REGULATED_PERSONA_SCENARIOS = {
   }
 };
 
+const DEMO_LAUNCHER_CARDS = [
+  {
+    eyebrow: "Base / CTO",
+    title: "Release Evidence Room",
+    href: "?persona=cto",
+    summary: "Start with the board-ready release dossier, then drill into PRs, accepted edits, commits, and proof state.",
+    bullets: ["Release 2026.05.24", "PR drilldown", "Marauder proof handoff"]
+  },
+  {
+    eyebrow: "Base / CFO",
+    title: "AI Investment Control",
+    href: "?persona=cfo",
+    summary: "Lead with spend, accepted-work linkage, team chargeback, renewal action, and unmapped wallet exceptions.",
+    bullets: ["Chargeback view", "Tool economics", "Budget decisions"]
+  },
+  {
+    eyebrow: "Base / CISO",
+    title: "Auth Change Forensic Replay",
+    href: "?persona=ciso",
+    summary: "Walk a sensitive AI-assisted auth change from actor and tool through human acceptance, commit, and proof.",
+    bullets: ["Investigation trail", "Identity handoff", "Receipt proof path"]
+  },
+  {
+    eyebrow: "Base / Engineer",
+    title: "Personal Proof Workbench",
+    href: "?persona=engineer",
+    summary: "Show the developer view of receipts, exceptions, applet activity, and work evidence before escalating upward.",
+    bullets: ["My work", "Receipts", "Accepted edits"]
+  },
+  {
+    eyebrow: "Regulated / Horizontal",
+    title: "Regulated Workflow Replay",
+    href: "?mode=regulated",
+    summary: "Use the horizontal assurance story when the buyer is still choosing a wedge or use case.",
+    bullets: ["Source to decision", "Human review", "Evidence export"]
+  },
+  {
+    eyebrow: "Regulated / Insurance",
+    title: "Claims Decision Evidence",
+    href: "?mode=regulated&vertical=insurance",
+    summary: "Replay claim reserve and settlement recommendation evidence for carriers, TPAs, and claims-agent vendors.",
+    bullets: ["Reserve impact", "Coverage gate", "Litigation package"]
+  },
+  {
+    eyebrow: "Regulated / Accounting",
+    title: "Workpaper And JE Support",
+    href: "?mode=regulated&vertical=accounting",
+    summary: "Show reviewer signoff, materiality gates, workpaper diffs, and audit-ready support for accounting agents.",
+    bullets: ["Material variance", "Reviewer edits", "Audit package"]
+  },
+  {
+    eyebrow: "Regulated / Legal",
+    title: "Matter Diligence Evidence",
+    href: "?mode=regulated&vertical=legal",
+    summary: "Demonstrate matter boundaries, source citation checks, attorney acceptance, and defensibility.",
+    bullets: ["Matter scope", "Citation gaps", "Client package"]
+  },
+  {
+    eyebrow: "Regulated / Healthcare",
+    title: "Clinical Note Attestation",
+    href: "?mode=regulated&vertical=healthcare",
+    summary: "Walk clinician attestation, PHI boundary, coding support, final note state, and compliance evidence.",
+    bullets: ["Clinician review", "PHI gate", "Payer package"]
+  },
+  {
+    eyebrow: "Internal / Truth Mode",
+    title: "Source And Build Review",
+    href: "?internal=1&mode=regulated&vertical=insurance",
+    summary: "Use this only with Weilliptic teams to see source labels, seeded/live hints, and build gaps.",
+    bullets: ["Internal labels", "Source matrix", "Roadmap gaps"]
+  }
+];
+
 function app() {
   return document.querySelector("#app");
 }
@@ -1687,8 +1767,16 @@ function activeVertical() {
   return VERTICAL_PROFILES[state.vertical] || VERTICAL_PROFILES.none;
 }
 
+function personaListForMode(mode) {
+  return mode === "regulated" ? REGULATED_PERSONAS : PERSONAS;
+}
+
+function defaultPersonaIdForMode(mode) {
+  return mode === "regulated" ? "reviewer" : "engineer";
+}
+
 function activePersonas() {
-  return state.mode === "regulated" ? REGULATED_PERSONAS : PERSONAS;
+  return personaListForMode(state.mode);
 }
 
 function customerWorkspaceLabel() {
@@ -1705,6 +1793,8 @@ function syncUrl() {
   const next = new URL(window.location.href);
   if (state.internalMode) next.searchParams.set("internal", "1");
   else next.searchParams.delete("internal");
+  if (state.launcher) next.searchParams.set("launcher", "1");
+  else next.searchParams.delete("launcher");
   if (state.mode === "regulated") next.searchParams.set("mode", "regulated");
   else next.searchParams.delete("mode");
   if (state.mode === "regulated" && state.vertical !== "none") {
@@ -1712,6 +1802,8 @@ function syncUrl() {
   } else {
     next.searchParams.delete("vertical");
   }
+  if (state.personaId !== defaultPersonaIdForMode(state.mode)) next.searchParams.set("persona", state.personaId);
+  else next.searchParams.delete("persona");
   if (state.detailView) next.searchParams.set("detail", state.detailView);
   else next.searchParams.delete("detail");
   window.history.replaceState({}, "", `${next.pathname}${next.search}${next.hash}`);
@@ -3386,7 +3478,45 @@ function renderSidebar() {
   `;
 }
 
+function renderLauncher() {
+  app().innerHTML = `
+    <main class="launcher-page">
+      <section class="launcher-hero">
+        <div>
+          <p class="eyebrow">Weilliptic demo routes</p>
+          <h1 class="page-title">Verifiable system of record for all AI activities</h1>
+          <p class="page-subtitle">Choose the best starting point for the room, then drill down into the same evidence spine across engineering, finance, security, and regulated workflows.</p>
+        </div>
+        <div class="launcher-actions">
+          <a class="action-button primary" href="?persona=cto">Start with CTO</a>
+          <a class="action-button" href="?persona=cfo">CFO route</a>
+          <a class="action-button" href="?mode=regulated&vertical=insurance">Insurance route</a>
+        </div>
+      </section>
+      <section class="launcher-grid" aria-label="Demo routes">
+        ${DEMO_LAUNCHER_CARDS.map(
+          (card) => `
+            <a class="launcher-card" href="${escapeHtml(card.href)}">
+              <span>${escapeHtml(card.eyebrow)}</span>
+              <h2>${escapeHtml(card.title)}</h2>
+              <p>${escapeHtml(card.summary)}</p>
+              <ul>
+                ${card.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+              </ul>
+            </a>
+          `
+        ).join("")}
+      </section>
+    </main>
+  `;
+}
+
 function render() {
+  if (state.launcher) {
+    renderLauncher();
+    return;
+  }
+
   const p = persona();
   app().innerHTML = `
     <div class="app-layout ${state.internalMode ? "internal-mode" : "customer-mode"}" style="--accent: ${p.accent}">
@@ -3442,6 +3572,7 @@ function render() {
                 .join("")}
             </div>
             ${state.internalMode ? `<button class="action-button" data-action="toggle-live">${state.strictLive ? "Strict live" : "Live + staged"}</button>` : ""}
+            <a class="action-button" href="?launcher=1">Launcher</a>
             <button class="icon-button" data-action="refresh" title="Refresh data" aria-label="Refresh data">
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>

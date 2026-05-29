@@ -6,7 +6,11 @@ The app now supports one horizontal base demo plus regulated vertical demos from
 
 | Demo | Route |
 | --- | --- |
+| Demo launcher | `/?launcher=1` |
 | Base persona demo | `/` |
+| CTO release room | `/?persona=cto` |
+| CFO investment control | `/?persona=cfo` |
+| CISO forensic replay | `/?persona=ciso` |
 | Regulated horizontal demo | `/?mode=regulated` |
 | Insurance claims | `/?mode=regulated&vertical=insurance` |
 | Accounting and audit | `/?mode=regulated&vertical=accounting` |
@@ -25,12 +29,14 @@ Base demo:
 - AI engineering spend and code provenance.
 - Persona lenses for Engineer, Director, VP/CTO, CFO, CISO, CIO, and Chief AI Officer.
 - VP/CTO and CFO lead with outcome/evidence surfaces; platform health is lower in the executive flow.
+- CTO, CFO, and CISO routes include drilldown surfaces for PR proof, chargeback, and forensic replay.
 
 Regulated demo:
 
 - Verifiable evidence for regulated AI decisions and agentic workflows.
 - Persona lenses for Reviewer, Business Owner, Compliance, Legal, Insurer, and CISO.
 - The regulated workflow replay leads the demo; platform health is context at the bottom.
+- Each regulated vertical includes a workflow-specific replay detail under the lead panel.
 
 Vertical demos:
 
