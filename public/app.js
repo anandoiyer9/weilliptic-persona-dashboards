@@ -255,6 +255,218 @@ const metricSeed = {
 };
 
 const LIVE_METRIC_KINDS = ["contracts", "nodes", "pods", "applets"];
+const APP_LINKS = {
+  marauder: "https://marauder-local.weilliptic.ai/#/dashboard",
+  codensics: "https://codensics-local.weilliptic.ai/",
+  insights: "https://pensieve-local.weilliptic.ai/",
+  icarus: "https://icarus-local.weilliptic.ai/"
+};
+
+const STATUS_META = {
+  live: {
+    label: "LIVE",
+    description: "Fetched from the local POC without seeded values."
+  },
+  "real-empty": {
+    label: "REAL_EMPTY",
+    description: "Queryable in the local POC, but the current install has no rows."
+  },
+  gated: {
+    label: "GATED",
+    description: "Source exists, but requires wallet/auth/session handling."
+  },
+  seeded: {
+    label: "SEEDED",
+    description: "Demo data used because the local POC does not expose this yet."
+  },
+  roadmap: {
+    label: "ROADMAP",
+    description: "Vision placeholder for a future capability."
+  }
+};
+
+const SOURCE_CATALOG = {
+  sentinelPlatform: {
+    label: "Sentinel ClusterManagement",
+    endpoint: "POST /rest: GetPodInfo, GetCountAndSmartContracts",
+    app: "Marauder",
+    link: APP_LINKS.marauder
+  },
+  appletDiscovery: {
+    label: "Local applet discovery",
+    endpoint: "POST /get_applet_address",
+    app: "Local apps",
+    link: APP_LINKS.marauder
+  },
+  sentinelTransactions: {
+    label: "Sentinel transactions",
+    endpoint: "POST /rest: ListTransactions",
+    app: "Marauder",
+    link: APP_LINKS.marauder
+  },
+  codensicsWallet: {
+    label: "Codensics contract",
+    endpoint: "Wallet-gated methods: get_members, get_org_burn_chart, get_token_history",
+    app: "Codensics",
+    link: APP_LINKS.codensics
+  },
+  auditorWallet: {
+    label: "Auditor contract",
+    endpoint: "Wallet-gated methods: read_receipt, get_billing_usage, get_receipt_for_commit",
+    app: "Marauder",
+    link: APP_LINKS.marauder
+  },
+  pensieveWallet: {
+    label: "Insights / Pensieve",
+    endpoint: "Wallet and Microsoft identity-gated org mapping",
+    app: "Insights",
+    link: APP_LINKS.insights
+  },
+  icarusWallet: {
+    label: "Icarus / MCP workflow",
+    endpoint: "Wallet-gated MCP and smart-contract execution",
+    app: "Icarus",
+    link: APP_LINKS.icarus
+  },
+  salesDeckSeed: {
+    label: "Sales deck scenario seed",
+    endpoint: "Seeded from internal wedge/playbook decks",
+    app: "Dashboard",
+    link: ""
+  },
+  roadmap: {
+    label: "Roadmap capability",
+    endpoint: "Requires new instrumentation or integrations",
+    app: "Dashboard",
+    link: ""
+  },
+  localNotes: {
+    label: "Local review notes",
+    endpoint: "Browser localStorage only",
+    app: "Dashboard",
+    link: ""
+  }
+};
+
+const METRIC_WIDGET_SOURCES = {
+  contracts: {
+    source: "sentinelPlatform",
+    status: "live",
+    evidence: "Smart-contract inventory is fetched from the local POC."
+  },
+  nodes: {
+    source: "sentinelPlatform",
+    status: "live",
+    evidence: "Node counts are platform-health facts only."
+  },
+  pods: {
+    source: "sentinelPlatform",
+    status: "live",
+    evidence: "Pod counts are platform-health facts only."
+  },
+  applets: {
+    source: "appletDiscovery",
+    status: "live",
+    evidence: "Applet endpoint readiness is discovered from local apps."
+  },
+  receipts: {
+    source: "auditorWallet",
+    status: "seeded",
+    evidence: "Receipt values are seeded until wallet-gated Auditor/Codensics calls are wired."
+  },
+  exceptions: {
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Exception counts model the pilot story; no local exception feed exists yet."
+  },
+  runs: {
+    source: "icarusWallet",
+    status: "seeded",
+    evidence: "Agent/MCP run counts are seeded until Icarus execution history is queryable."
+  },
+  tokens: {
+    source: "codensicsWallet",
+    status: "seeded",
+    evidence: "Token/credit values are seeded until Codensics token history is wallet-queryable."
+  },
+  spend: {
+    source: "auditorWallet",
+    status: "seeded",
+    evidence: "Dollar spend is seeded; local contracts expose billing methods but not provider invoices."
+  },
+  coverage: {
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Coverage is a demo KPI until repo/commit/receipt joins exist."
+  },
+  members: {
+    source: "pensieveWallet",
+    status: "seeded",
+    evidence: "Team/member coverage is seeded until wallet-to-org mapping is accessible."
+  },
+  policies: {
+    source: "roadmap",
+    status: "roadmap",
+    evidence: "Policy enforcement history is not exposed by the current local POC."
+  }
+};
+
+const PANEL_WIDGET_SOURCES = {
+  platformHealth: {
+    label: "Platform Health",
+    source: "sentinelPlatform",
+    status: "live",
+    evidence: "Valid for chain/platform health; not a business outcome."
+  },
+  personaView: {
+    label: "Persona View",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Persona narrative is seeded from the sales wedge strategy."
+  },
+  signalMix: {
+    label: "Signal Mix",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Relative focus mix is illustrative, not measured telemetry."
+  },
+  demoLadder: {
+    label: "Demo Ladder",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Buyer/wedge routing comes from the internal sales decks."
+  },
+  decisionQueue: {
+    label: "Decision Queue",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Questions are product requirements until backed by joined evidence objects."
+  },
+  appletInventory: {
+    label: "Applet Inventory",
+    source: "sentinelPlatform",
+    status: "live",
+    evidence: "Contract names and method names are fetched and sanitized."
+  },
+  localApps: {
+    label: "Local Apps",
+    source: "appletDiscovery",
+    status: "live",
+    evidence: "Deep links point to installed local apps; some apps remain wallet-gated."
+  },
+  advisoryNotes: {
+    label: "Advisory Notes",
+    source: "localNotes",
+    status: "seeded",
+    evidence: "User-entered notes are local review data, not product telemetry."
+  },
+  transactionProof: {
+    label: "Transaction Proof",
+    source: "sentinelTransactions",
+    status: "real-empty",
+    evidence: "ListTransactions is a real local API. This install currently returns no rows."
+  }
+};
 
 function app() {
   return document.querySelector("#app");
@@ -311,13 +523,45 @@ function contracts() {
   return liveContracts.length ? liveContracts : FALLBACK_SNAPSHOT.platform.contracts;
 }
 
+function transactions() {
+  return state.snapshot?.platform?.transactions || [];
+}
+
+function statusLabel(status) {
+  return STATUS_META[status]?.label || STATUS_META.seeded.label;
+}
+
+function statusDescription(status) {
+  return STATUS_META[status]?.description || STATUS_META.seeded.description;
+}
+
+function sourceDefinition(sourceKey) {
+  return SOURCE_CATALOG[sourceKey] || SOURCE_CATALOG.salesDeckSeed;
+}
+
+function isRoadmapPersona() {
+  return maturitySource() === "roadmap";
+}
+
+function widgetStatus(baseStatus) {
+  if (baseStatus === "live") return "live";
+  if (state.strictLive && baseStatus !== "roadmap") return "gated";
+  if (isRoadmapPersona() && baseStatus !== "live") return "roadmap";
+  return baseStatus;
+}
+
+function transactionWidgetStatus() {
+  const count = totals().transactions || 0;
+  return count > 0 ? "live" : "real-empty";
+}
+
 function metricValue(kind) {
   const base = metricSeed[state.range] || metricSeed["30d"];
   const total = totals();
   const multiplier = persona().id === "cfo" ? 1.22 : persona().id === "ciso" ? 0.88 : 1;
 
   if (state.strictLive && !LIVE_METRIC_KINDS.includes(kind)) return "Gated";
-  if (maturitySource() === "roadmap" && !LIVE_METRIC_KINDS.includes(kind)) return "Roadmap";
+  if (isRoadmapPersona() && !LIVE_METRIC_KINDS.includes(kind)) return "Roadmap";
   if (kind === "contracts") return total.contracts || contracts().length;
   if (kind === "nodes") return total.nodes || 0;
   if (kind === "pods") return total.pods || 0;
@@ -344,39 +588,81 @@ function statusState() {
 }
 
 function sourceTag(source) {
-  if (source === "live") return `<span class="tag live">LIVE</span>`;
-  if (source === "gated") return `<span class="tag gated">GATED</span>`;
-  if (source === "roadmap") return `<span class="tag roadmap">ROADMAP</span>`;
-  return `<span class="tag seeded">SEEDED</span>`;
+  const status = STATUS_META[source] ? source : "seeded";
+  return `<span class="tag ${status}">${statusLabel(status)}</span>`;
 }
 
 function maturitySource() {
   const value = persona().maturity.toLowerCase();
   if (value.includes("roadmap")) return "roadmap";
+  if (value.includes("seeded")) return "seeded";
   if (value.includes("live")) return "live";
   return "seeded";
 }
 
 function metricSource(kind) {
-  if (LIVE_METRIC_KINDS.includes(kind) && state.snapshot?.source === "live") return "live";
-  if (state.strictLive) return "gated";
-  if (maturitySource() === "roadmap") return "roadmap";
-  return "seeded";
+  const meta = METRIC_WIDGET_SOURCES[kind] || METRIC_WIDGET_SOURCES.exceptions;
+  if (meta.status === "live" && state.snapshot?.source !== "live") return "real-empty";
+  return widgetStatus(meta.status);
+}
+
+function metricWidgetMeta(kind) {
+  const base = METRIC_WIDGET_SOURCES[kind] || METRIC_WIDGET_SOURCES.exceptions;
+  const status = metricSource(kind);
+  const source = sourceDefinition(base.source);
+  return {
+    ...base,
+    status,
+    source,
+    sourceKey: base.source
+  };
+}
+
+function panelWidgetMeta(panelKey) {
+  const base = PANEL_WIDGET_SOURCES[panelKey];
+  let status = widgetStatus(base.status);
+  if (panelKey === "platformHealth" || panelKey === "appletInventory" || panelKey === "localApps") {
+    status = state.snapshot?.source === "live" ? base.status : "real-empty";
+  }
+  if (panelKey === "transactionProof") {
+    status = transactionWidgetStatus();
+  }
+  const source = sourceDefinition(base.source);
+  return {
+    ...base,
+    status,
+    source,
+    sourceKey: base.source
+  };
+}
+
+function widgetSourceLine(meta) {
+  const endpoint = meta.source.endpoint;
+  return `${meta.source.label} · ${endpoint}`;
+}
+
+function sourceLink(meta, label = "Open") {
+  if (!meta.source.link) return "";
+  return `<a class="source-link" href="${escapeHtml(meta.source.link)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`;
 }
 
 function metricCards() {
   return persona()
     .metrics.map(([label, kind, detail]) => {
       const value = metricValue(kind);
-      const source = metricSource(kind);
+      const meta = metricWidgetMeta(kind);
       return `
         <section class="metric-card" style="--accent: ${persona().accent}">
           <div class="metric-topline">
             <p class="metric-label">${escapeHtml(label)}</p>
-            ${sourceTag(source)}
+            ${sourceTag(meta.status)}
           </div>
           <div class="metric-value">${escapeHtml(value)}</div>
           <div class="metric-foot">${escapeHtml(detail)}</div>
+          <div class="widget-source">
+            <span>${escapeHtml(meta.source.label)}</span>
+            ${sourceLink(meta)}
+          </div>
         </section>
       `;
     })
@@ -386,6 +672,7 @@ function metricCards() {
 function topologyPanel() {
   const total = totals();
   const maxNodes = Math.max(total.nodes || 10, 1);
+  const meta = panelWidgetMeta("platformHealth");
   return `
     <section class="panel">
       <div class="panel-header">
@@ -393,7 +680,7 @@ function topologyPanel() {
           <h2 class="panel-title">Platform Health</h2>
           <p class="panel-kicker">Chain/platform primitives from the local POC. These are not adoption, productivity, or spend metrics.</p>
         </div>
-        ${sourceTag(state.snapshot?.source === "live" ? "live" : "seeded")}
+        ${sourceTag(meta.status)}
       </div>
       <div class="topology">
         ${[
@@ -413,11 +700,16 @@ function topologyPanel() {
           )
           .join("")}
       </div>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+        ${sourceLink(meta)}
+      </div>
     </section>
   `;
 }
 
 function insightPanel() {
+  const meta = panelWidgetMeta("personaView");
   return `
     <section class="panel">
       <div class="panel-header">
@@ -425,7 +717,7 @@ function insightPanel() {
           <h2 class="panel-title">Persona View</h2>
           <p class="panel-kicker">${escapeHtml(persona().role)}</p>
         </div>
-        <span class="tag" style="--accent: ${persona().accent}">${escapeHtml(state.range)}</span>
+        ${sourceTag(meta.status)}
       </div>
       <div class="insight-grid">
         ${persona()
@@ -439,11 +731,15 @@ function insightPanel() {
           )
           .join("")}
       </div>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+      </div>
     </section>
   `;
 }
 
 function chartPanel() {
+  const meta = panelWidgetMeta("signalMix");
   const base = metricSeed[state.range] || metricSeed["30d"];
   const labels = persona().chart;
   const personaOffset = PERSONAS.findIndex((item) => item.id === persona().id) + 2;
@@ -459,7 +755,7 @@ function chartPanel() {
           <h2 class="panel-title">Signal Mix</h2>
           <p class="panel-kicker">Relative focus areas for this persona dashboard.</p>
         </div>
-        ${sourceTag(maturitySource() === "roadmap" ? "roadmap" : "seeded")}
+        ${sourceTag(meta.status)}
       </div>
       <div class="chart" aria-label="Persona signal mix chart">
         ${labels
@@ -473,42 +769,57 @@ function chartPanel() {
           )
           .join("")}
       </div>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+      </div>
     </section>
   `;
 }
 
 function sourcePanel() {
-  const sources = [
-    [
-      "Cluster, pods, nodes, contracts",
-      "ClusterManagement requests through Sentinel",
-      state.snapshot?.source === "live" ? "live" : "model"
-    ],
-    ["Marauder", "Platform/block explorer views and local applet address", applets().marauder?.ok ? "live" : "model"],
-    ["Codensics", "Code provenance, members, token history, team burn charts", "gated"],
-    ["Insights / Pensieve", "Org hierarchy, wallet mapping, enterprise identity context", "gated"],
-    ["Icarus", "MCP and smart-contract execution through the chat surface", "gated"],
-    ["ERP, SIEM, external advisory inputs", "Customer-specific overlays for finance, risk, and governance", "model"]
+  const rows = [
+    ...persona().metrics.map(([label, kind]) => ({
+      label,
+      meta: metricWidgetMeta(kind)
+    })),
+    ...[
+      "platformHealth",
+      "personaView",
+      "signalMix",
+      "demoLadder",
+      "decisionQueue",
+      "appletInventory",
+      "localApps",
+      "advisoryNotes",
+      "transactionProof"
+    ].map((key) => {
+      const meta = panelWidgetMeta(key);
+      return { label: meta.label, meta };
+    })
   ];
 
   return `
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Data Map</h2>
-          <p class="panel-kicker">Sources behind this persona dashboard.</p>
+          <h2 class="panel-title">Widget Source Matrix</h2>
+          <p class="panel-kicker">Every visible widget carries a status, source, and proof path.</p>
         </div>
       </div>
       <ul class="source-list">
-        ${sources
+        ${rows
           .map(
-            ([name, detail, source]) => `
+            ({ label, meta }) => `
               <li class="source-row">
                 <div>
-                  <div class="source-name">${escapeHtml(name)}</div>
-                  <div class="source-detail">${escapeHtml(detail)}</div>
+                  <div class="source-name">${escapeHtml(label)}</div>
+                  <div class="source-detail">${escapeHtml(widgetSourceLine(meta))}</div>
+                  <div class="source-detail">${escapeHtml(meta.evidence || statusDescription(meta.status))}</div>
                 </div>
-                ${sourceTag(source)}
+                <div class="source-actions">
+                  ${sourceTag(meta.status)}
+                  ${sourceLink(meta)}
+                </div>
               </li>
             `
           )
@@ -520,6 +831,7 @@ function sourcePanel() {
 
 function salesMotionPanel() {
   const p = persona();
+  const meta = panelWidgetMeta("demoLadder");
   const rows = [
     ["Wedge", p.wedge],
     ["Primary buyer", p.buyer],
@@ -534,7 +846,7 @@ function salesMotionPanel() {
           <h2 class="panel-title">Demo Ladder</h2>
           <p class="panel-kicker">Sales motion from the decks, constrained by product truth.</p>
         </div>
-        ${sourceTag(maturitySource())}
+        ${sourceTag(meta.status)}
       </div>
       <ul class="source-list">
         ${rows
@@ -550,11 +862,15 @@ function salesMotionPanel() {
           )
           .join("")}
       </ul>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+      </div>
     </section>
   `;
 }
 
 function decisionPanel() {
+  const meta = panelWidgetMeta("decisionQueue");
   return `
     <section class="panel">
       <div class="panel-header">
@@ -562,6 +878,7 @@ function decisionPanel() {
           <h2 class="panel-title">Decision Queue</h2>
           <p class="panel-kicker">The questions this dashboard should answer first.</p>
         </div>
+        ${sourceTag(meta.status)}
       </div>
       <ul class="decision-list">
         ${persona()
@@ -575,12 +892,16 @@ function decisionPanel() {
           )
           .join("")}
       </ul>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+      </div>
     </section>
   `;
 }
 
 function contractsPanel() {
   const visibleContracts = contracts().slice(0, 5);
+  const meta = panelWidgetMeta("appletInventory");
   return `
     <section class="panel">
       <div class="panel-header">
@@ -588,7 +909,7 @@ function contractsPanel() {
           <h2 class="panel-title">Applet Inventory</h2>
           <p class="panel-kicker">Sanitized contract list from the local platform where available.</p>
         </div>
-        ${sourceTag(state.snapshot?.source === "live" ? "live" : "model")}
+        ${sourceTag(meta.status)}
       </div>
       ${
         visibleContracts.length
@@ -609,16 +930,22 @@ function contractsPanel() {
             </ul>`
           : `<div class="empty-state">No contracts returned yet.</div>`
       }
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+        ${sourceLink(meta)}
+      </div>
     </section>
   `;
 }
 
 function linksPanel() {
+  const meta = panelWidgetMeta("localApps");
+  const discovered = applets();
   const rows = [
-    ["Marauder", "Platform dashboard and transaction explorer", "https://marauder-local.weilliptic.ai/#/dashboard"],
-    ["Codensics", "Code provenance and team usage", "https://codensics-local.weilliptic.ai/"],
-    ["Insights", "Org and wallet context", "https://pensieve-local.weilliptic.ai/"],
-    ["Icarus", "MCP and smart-contract chat surface", "https://icarus-local.weilliptic.ai/"]
+    ["marauder", "Marauder", "Platform dashboard and transaction explorer"],
+    ["codensics", "Codensics", "Code provenance and team usage"],
+    ["pensieve", "Insights", "Org and wallet context"],
+    ["icarus", "Icarus", "MCP and smart-contract chat surface"]
   ];
 
   return `
@@ -628,28 +955,85 @@ function linksPanel() {
           <h2 class="panel-title">Local Apps</h2>
           <p class="panel-kicker">Open the source product view when raw evidence is needed.</p>
         </div>
+        ${sourceTag(meta.status)}
       </div>
       <ul class="link-list">
         ${rows
           .map(
-            ([title, detail, url]) => `
-              <li class="link-row">
-                <div>
-                  <div class="link-title">${escapeHtml(title)}</div>
-                  <div class="link-detail">${escapeHtml(detail)}</div>
-                </div>
-                <a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">Open</a>
-              </li>
-            `
+            ([key, title, detail]) => {
+              const applet = discovered[key] || {};
+              const url = applet.url || APP_LINKS[key === "pensieve" ? "insights" : key] || "";
+              const appletStatus =
+                state.snapshot?.source === "live" ? (applet.ok ? "live" : "gated") : "real-empty";
+              const appletDetail = applet.ok
+                ? `${detail}. Address: ${applet.address || "discovered"}`
+                : `${detail}. ${applet.error || "Discovery pending."}`;
+              return `
+                <li class="link-row">
+                  <div>
+                    <div class="link-title">${escapeHtml(title)}</div>
+                    <div class="link-detail">${escapeHtml(appletDetail)}</div>
+                  </div>
+                  <div class="link-actions">
+                    ${sourceTag(appletStatus)}
+                    <a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">Open</a>
+                  </div>
+                </li>
+              `;
+            }
           )
           .join("")}
       </ul>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+        ${sourceLink(meta)}
+      </div>
+    </section>
+  `;
+}
+
+function transactionPanel() {
+  const rows = transactions();
+  const meta = panelWidgetMeta("transactionProof");
+  return `
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Transaction Proof</h2>
+          <p class="panel-kicker">Raw receipt/transaction rows from the local chain API when present.</p>
+        </div>
+        ${sourceTag(meta.status)}
+      </div>
+      ${
+        rows.length
+          ? `<ul class="contract-list">
+              ${rows
+                .map(
+                  (tx) => `
+                    <li class="contract-row">
+                      <div>
+                        <div class="contract-title">${escapeHtml(tx.id)}</div>
+                        <div class="contract-detail">${escapeHtml([tx.applet, tx.actor, tx.status].filter(Boolean).join(" · "))}</div>
+                      </div>
+                      <div class="contract-methods">${escapeHtml(tx.timestamp ? shortTime(tx.timestamp) : "recorded")}</div>
+                    </li>
+                  `
+                )
+                .join("")}
+            </ul>`
+          : `<div class="empty-state">ListTransactions is reachable, but this local POC currently has zero transaction rows.</div>`
+      }
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
+        ${sourceLink(meta)}
+      </div>
     </section>
   `;
 }
 
 function notesPanel() {
   const noteValue = state.notes[state.personaId] || "";
+  const meta = panelWidgetMeta("advisoryNotes");
   return `
     <section class="panel">
       <div class="panel-header">
@@ -657,10 +1041,16 @@ function notesPanel() {
           <h2 class="panel-title">Advisory Notes</h2>
           <p class="panel-kicker">External recommendations and review feedback for ${escapeHtml(persona().name)}.</p>
         </div>
-        <button class="action-button" data-action="export">Export</button>
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          <button class="action-button" data-action="export">Export</button>
+        </div>
       </div>
       <div class="notes-box">
         <textarea data-notes="${escapeHtml(state.personaId)}" placeholder="Paste customer, advisory, or stakeholder notes here.">${escapeHtml(noteValue)}</textarea>
+      </div>
+      <div class="panel-source">
+        <span>${escapeHtml(widgetSourceLine(meta))}</span>
       </div>
     </section>
   `;
@@ -745,6 +1135,7 @@ function render() {
             <p class="page-subtitle">${escapeHtml(p.outcome)}</p>
             <div class="title-badges">
               ${sourceTag(maturitySource())}
+              <span class="tag">${escapeHtml(p.maturity)}</span>
               <span class="tag">${escapeHtml(p.wedge)}</span>
               <span class="tag">${escapeHtml(p.buyer)}</span>
             </div>
@@ -759,7 +1150,7 @@ function render() {
                 )
                 .join("")}
             </div>
-            <button class="action-button" data-action="toggle-live">${state.strictLive ? "Strict live" : "Live + model"}</button>
+            <button class="action-button" data-action="toggle-live">${state.strictLive ? "Strict live" : "Live + staged"}</button>
             <button class="icon-button" data-action="refresh" title="Refresh data" aria-label="Refresh data">
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -781,6 +1172,7 @@ function render() {
             ${sourcePanel()}
             ${decisionPanel()}
             ${contractsPanel()}
+            ${transactionPanel()}
             ${linksPanel()}
             ${notesPanel()}
             ${errorsPanel()}

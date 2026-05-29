@@ -23,6 +23,7 @@ http://localhost:4174
 - Falls back to design data if some local Weilliptic services are not reachable.
 - Stores advisory notes in browser `localStorage` and exports them as JSON.
 - Adds sales-motion and maturity labels derived from the internal sales decks; see `docs/progressive-demo-ladder.md`.
+- Adds a widget-level source matrix with `LIVE`, `REAL_EMPTY`, `GATED`, `SEEDED`, and `ROADMAP` labeling; see `docs/widget-source-matrix.md`.
 
 ## Local API Inputs
 
@@ -31,5 +32,6 @@ The server currently uses these Weilliptic request types:
 - `GetPodInfo`
 - `GetCountAndSmartContracts`
 - `ListTransactions`
+- Local applet `get_applet_address`
 
 The next useful integration layer is wallet-authenticated applet calls for Codensics, Pensieve, Auditor, and billing/token methods.
