@@ -17,6 +17,8 @@ http://localhost:4174
 ## What It Does
 
 - Provides seven dashboard modes: Engineer, Director, VP/CTO, Chief AI Officer, CIO, CISO, and CFO.
+- Defaults to a customer-facing dashboard surface with internal source/provenance scaffolding hidden.
+- Supports an internal engineering view at `http://localhost:4174/?internal=1` with source labels, the source matrix, and demo ladder visible.
 - Calls the local Sentinel API at `https://sentinel-local.unweil.me/rest`.
 - Discovers local applet addresses through the installed Marauder, Codensics, Pensieve, and Icarus apps.
 - Sanitizes contract data before sending it to the browser.

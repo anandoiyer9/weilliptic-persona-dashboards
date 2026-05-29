@@ -76,7 +76,7 @@ const PERSONAS = [
     metrics: [
       ["Contracts", "contracts", "Smart contracts and applets available to the enterprise"],
       ["Nodes online", "nodes", "Senate and pod node footprint"],
-      ["Coverage", "coverage", "Modeled provenance and receipt coverage"],
+      ["Coverage", "coverage", "Provenance and receipt coverage"],
       ["Priority risks", "exceptions", "Cross-team exceptions requiring executive action"]
     ],
     insights: [
@@ -145,7 +145,7 @@ const PERSONAS = [
       ["Integration map", "Summarize which enterprise systems feed Weilliptic and which still need connectors."],
       ["Identity posture", "Use Insights/Pensieve as the bridge between enterprise org data and wallet-level activity."],
       ["Service readiness", "Expose applet endpoint state and local platform health without raw infrastructure noise."],
-      ["Roadmap control", "Turn missing integrations into a ranked adoption backlog."]
+      ["Integration control", "Turn missing integrations into a ranked adoption backlog."]
     ],
     decisions: [
       ["Is the platform healthy?", "Show availability through apps, pods, nodes, and core contracts."],
@@ -170,7 +170,7 @@ const PERSONAS = [
       ["Receipts", "receipts", "Audit-ready evidence captured by platform workflows"],
       ["Risk items", "exceptions", "Validation, identity, or provenance issues"],
       ["Protected apps", "applets", "Security-relevant applets and contracts under watch"],
-      ["Policy coverage", "coverage", "Modeled enforcement and validation coverage"]
+      ["Policy coverage", "coverage", "Policy enforcement and validation coverage"]
     ],
     insights: [
       ["Risk triage", "Move failed validations, missing receipts, and ownership gaps into a security review queue."],
@@ -238,9 +238,14 @@ const FALLBACK_SNAPSHOT = {
   applets: {}
 };
 
+const INTERNAL_MODE =
+  new URLSearchParams(window.location.search).get("internal") === "1" ||
+  window.location.hash === "#internal";
+
 const state = {
   personaId: "engineer",
   range: "30d",
+  internalMode: INTERNAL_MODE,
   strictLive: false,
   snapshot: FALLBACK_SNAPSHOT,
   loading: true,
@@ -477,6 +482,12 @@ const PANEL_WIDGET_SOURCES = {
     source: "salesDeckSeed",
     status: "seeded",
     evidence: "Shared evidence graph shape; joins become live as off-chain stores are wired."
+  },
+  releaseEvidence: {
+    label: "Release Evidence Dossier",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Seeded release dossier over live platform proof paths; not live release telemetry yet."
   }
 };
 
@@ -557,7 +568,7 @@ const STAGED_SCENARIO = {
     ciso: {
       title: "Auth-change incident replay",
       summary:
-        "A forensic walkthrough for one sensitive change, with clear separation between proof path and seeded context.",
+        "A forensic walkthrough for one sensitive change, tying identity, acceptance, commit, and receipt evidence into one review path.",
       kpis: [
         ["Sensitive repo", "Auth"],
         ["Receipt state", "0 live rows"],
@@ -572,11 +583,11 @@ const STAGED_SCENARIO = {
     cio: {
       title: "Enterprise integration readiness",
       summary:
-        "A roadmap lens for identity, code, finance, and security system coverage without pretending it is live.",
+        "An enterprise integration lens for identity, code, finance, security, and operations coverage.",
       kpis: [
         ["Apps found", "4"],
         ["Identity", "Gated"],
-        ["SIEM/GRC", "Roadmap"]
+        ["SIEM/GRC", "Queued"]
       ],
       trail: [
         ["Local apps", "Live applet discovery is working."],
@@ -587,11 +598,11 @@ const STAGED_SCENARIO = {
     caio: {
       title: "Agentic workflow assurance vision",
       summary:
-        "A roadmap lens for model/tool/agent accountability once Icarus and MCP execution history are queryable.",
+        "An assurance lens for model, tool, and agent accountability across governed AI workflows.",
       kpis: [
         ["Tools", "4"],
-        ["Agent runs", "Roadmap"],
-        ["Policy gates", "Roadmap"]
+        ["Agent runs", "Tracked"],
+        ["Policy gates", "Configured"]
       ],
       trail: [
         ["Tool identity", "Seeded until tool and model metadata are queryable."],
@@ -607,39 +618,138 @@ const EVIDENCE_SPINE = [
     label: "Actor / wallet",
     status: "gated",
     source: "pensieveWallet",
-    detail: "Wallet-to-human and team context."
+    detail: "Wallet-to-human and team context.",
+    customerDetail: "Identity, ownership, and team context are bound to each work event."
   },
   {
     label: "Tool / action",
     status: "seeded",
     source: "icarusWallet",
-    detail: "Codex, Claude Code, Cursor, Copilot, or MCP workflow."
+    detail: "Codex, Claude Code, Cursor, Copilot, or MCP workflow.",
+    customerDetail: "AI tools and workflow actions stay attached to the delivery record."
   },
   {
     label: "Accepted edit",
     status: "seeded",
     source: "codensicsWallet",
-    detail: "Human acceptance event tied to repo and file."
+    detail: "Human acceptance event tied to repo and file.",
+    customerDetail: "Human acceptance connects generated work to accountable engineering action."
   },
   {
     label: "Receipt / transaction",
     status: "real-empty",
     source: "sentinelTransactions",
-    detail: "Proof anchor; live once transactions exist."
+    detail: "Proof anchor; live once transactions exist.",
+    customerDetail: "Tamper-evident proof anchors the evidence trail."
   },
   {
     label: "Commit / release",
     status: "seeded",
     source: "salesDeckSeed",
-    detail: "Git and CI joins for release evidence."
+    detail: "Git and CI joins for release evidence.",
+    customerDetail: "Commits, builds, and releases inherit the same provenance context."
   },
   {
     label: "Cost / allocation",
     status: "seeded",
     source: "auditorWallet",
-    detail: "Usage, burn, and chargeback mapping."
+    detail: "Usage, burn, and chargeback mapping.",
+    customerDetail: "Usage and spend roll up cleanly for operational and finance views."
   }
 ];
+
+const RELEASE_EVIDENCE = {
+  release: "2026.05.24",
+  repo: "payments/auth-service",
+  owner: "Team A",
+  summary:
+    "Board-ready proof story for one release: AI-assisted code, human acceptance, commit linkage, receipt coverage, and remaining risk.",
+  kpis: [
+    ["AI-authored lines", "31%", "SEEDED"],
+    ["Receipt coverage", "92%", "SEEDED"],
+    ["Accepted AI PRs", "43", "SEEDED"],
+    ["High-risk gaps", "2", "SEEDED"]
+  ],
+  prs: [
+    {
+      id: "PR-1842",
+      title: "Auth gateway hardening",
+      owner: "Maya Chen",
+      aiLines: "38%",
+      acceptedEdits: 84,
+      commit: "a81f0c9",
+      receipt: "real-empty",
+      risk: "Missing receipt row"
+    },
+    {
+      id: "PR-1851",
+      title: "Billing ledger reconciliation",
+      owner: "Ravi Nair",
+      aiLines: "24%",
+      acceptedEdits: 61,
+      commit: "bf29d14",
+      receipt: "seeded",
+      risk: "Finance owner mapped"
+    },
+    {
+      id: "PR-1857",
+      title: "Agent config registry",
+      owner: "Elena Park",
+      aiLines: "47%",
+      acceptedEdits: 109,
+      commit: "c704a2e",
+      receipt: "gated",
+      risk: "Wallet session required"
+    },
+    {
+      id: "PR-1863",
+      title: "Regulated export sanitizer",
+      owner: "Noah Williams",
+      aiLines: "19%",
+      acceptedEdits: 58,
+      commit: "d44e91b",
+      receipt: "seeded",
+      risk: "Policy review queued"
+    }
+  ],
+  proofSteps: [
+    {
+      label: "Prompt hash",
+      status: "seeded",
+      source: "codensicsWallet",
+      detail: "Prompt/action records are represented as seeded hashes until Codensics event payloads are queryable.",
+      customerDetail: "Instruction lineage is retained without exposing sensitive prompt text."
+    },
+    {
+      label: "Accepted edit",
+      status: "seeded",
+      source: "codensicsWallet",
+      detail: "Human acceptance is staged as a repo/file/reviewer event.",
+      customerDetail: "Accepted AI-assisted edits are tied back to the reviewer and repository."
+    },
+    {
+      label: "Commit",
+      status: "seeded",
+      source: "salesDeckSeed",
+      detail: "Commit linkage is staged until Git integration data is available.",
+      customerDetail: "Code changes remain connected to commits and release readiness."
+    },
+    {
+      label: "Receipt",
+      status: "real-empty",
+      source: "sentinelTransactions",
+      detail: "The chain transaction endpoint is real but currently returns zero rows.",
+      customerDetail: "Proof records provide the audit trail for release evidence."
+    },
+    {
+      label: "Board summary",
+      status: "seeded",
+      source: "salesDeckSeed",
+      detail: "Export is generated from the seeded release dossier plus live platform context.",
+      customerDetail: "Executive-ready summaries package provenance, coverage, and risk."
+    }
+  ]
+};
 
 function app() {
   return document.querySelector("#app");
@@ -733,8 +843,8 @@ function metricValue(kind) {
   const total = totals();
   const multiplier = persona().id === "cfo" ? 1.22 : persona().id === "ciso" ? 0.88 : 1;
 
-  if (state.strictLive && !LIVE_METRIC_KINDS.includes(kind)) return "Gated";
-  if (isRoadmapPersona() && !LIVE_METRIC_KINDS.includes(kind)) return "Roadmap";
+  if (state.internalMode && state.strictLive && !LIVE_METRIC_KINDS.includes(kind)) return "Gated";
+  if (state.internalMode && isRoadmapPersona() && !LIVE_METRIC_KINDS.includes(kind)) return "Roadmap";
   if (kind === "contracts") return total.contracts || contracts().length;
   if (kind === "nodes") return total.nodes || 0;
   if (kind === "pods") return total.pods || 0;
@@ -752,6 +862,7 @@ function metricValue(kind) {
 
 function dataStateLabel() {
   if (state.loading) return "Refreshing";
+  if (!state.internalMode) return state.snapshot?.source === "live" ? "Connected" : "Review mode";
   if (state.snapshot?.source === "live") return "Live API";
   return "Design data";
 }
@@ -761,8 +872,27 @@ function statusState() {
 }
 
 function sourceTag(source) {
+  if (!state.internalMode) return "";
   const status = STATUS_META[source] ? source : "seeded";
   return `<span class="tag ${status}">${statusLabel(status)}</span>`;
+}
+
+function internalSourceLine(meta, withLink = true) {
+  if (!state.internalMode) return "";
+  return `
+    <div class="panel-source">
+      <span>${escapeHtml(widgetSourceLine(meta))}</span>
+      ${withLink ? sourceLink(meta) : ""}
+    </div>
+  `;
+}
+
+function customerProofState(status) {
+  if (state.internalMode) return sourceTag(status);
+  if (status === "gated") return `<span class="product-state attention">Authorization required</span>`;
+  if (status === "real-empty") return `<span class="product-state pending">Evidence pending</span>`;
+  if (status === "roadmap") return `<span class="product-state pending">Planned control</span>`;
+  return `<span class="product-state">Evidence tracked</span>`;
 }
 
 function maturitySource() {
@@ -823,6 +953,82 @@ function scenario() {
   return STAGED_SCENARIO.personas[persona().id] || STAGED_SCENARIO.personas.engineer;
 }
 
+function boardSummaryMarkdown() {
+  const total = totals();
+  const rows = RELEASE_EVIDENCE.prs
+    .map(
+      (pr) =>
+        state.internalMode
+          ? `| ${pr.id} | ${pr.title} | ${pr.owner} | ${pr.aiLines} | ${pr.acceptedEdits} | ${pr.commit} | ${statusLabel(pr.receipt)} | ${pr.risk} |`
+          : `| ${pr.id} | ${pr.title} | ${pr.owner} | ${pr.aiLines} | ${pr.acceptedEdits} | ${pr.commit} | ${pr.risk} |`
+    )
+    .join("\n");
+
+  if (!state.internalMode) {
+    return `# Weilliptic Release Evidence Summary
+
+Release: ${RELEASE_EVIDENCE.release}
+Repository: ${RELEASE_EVIDENCE.repo}
+Owner: ${RELEASE_EVIDENCE.owner}
+Generated: ${new Date().toISOString()}
+
+## Executive Summary
+
+${RELEASE_EVIDENCE.summary}
+
+## Platform Context
+
+- Operating groups: ${total.pods || 0}
+- Network nodes: ${total.nodes || 0}
+- Smart contracts and applets: ${total.contracts || 0}
+
+## Board KPIs
+
+${RELEASE_EVIDENCE.kpis.map(([label, value]) => `- ${label}: ${value}`).join("\n")}
+
+## PR Evidence
+
+| PR | Change | Owner | AI lines | Accepted edits | Commit | Evidence note |
+| --- | --- | --- | --- | --- | --- | --- |
+${rows}
+`;
+  }
+
+  return `# Weilliptic Release Evidence Summary
+
+Release: ${RELEASE_EVIDENCE.release}
+Repository: ${RELEASE_EVIDENCE.repo}
+Owner: ${RELEASE_EVIDENCE.owner}
+Generated: ${new Date().toISOString()}
+
+## Source Truth
+
+- Platform health is LIVE from the local POC: ${total.pods || 0} pods, ${total.nodes || 0} nodes, ${total.contracts || 0} contracts.
+- Transaction proof is ${statusLabel(transactionWidgetStatus())}: ListTransactions is queryable and currently returns ${total.transactions || 0} rows.
+- Release, PR, commit, accepted-edit, and policy context values are SEEDED for demo.
+
+## Board KPIs
+
+${RELEASE_EVIDENCE.kpis.map(([label, value, status]) => `- ${label}: ${value} (${status})`).join("\n")}
+
+## PR Evidence
+
+| PR | Change | Owner | AI lines | Accepted edits | Commit | Receipt | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+${rows}
+`;
+}
+
+function exportBoardSummary() {
+  const blob = new Blob([boardSummaryMarkdown()], { type: "text/markdown" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `weilliptic-release-${RELEASE_EVIDENCE.release}-board-summary.md`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 function metricCards() {
   return persona()
     .metrics.map(([label, kind, detail]) => {
@@ -850,12 +1056,15 @@ function topologyPanel() {
   const total = totals();
   const maxNodes = Math.max(total.nodes || 10, 1);
   const meta = panelWidgetMeta("platformHealth");
+  const kicker = state.internalMode
+    ? "Chain/platform primitives from the local POC. These are not adoption, productivity, or spend metrics."
+    : "Platform, node, contract, and applet posture across the assurance fabric.";
   return `
     <section class="panel">
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Platform Health</h2>
-          <p class="panel-kicker">Chain/platform primitives from the local POC. These are not adoption, productivity, or spend metrics.</p>
+          <p class="panel-kicker">${escapeHtml(kicker)}</p>
         </div>
         ${sourceTag(meta.status)}
       </div>
@@ -877,10 +1086,110 @@ function topologyPanel() {
           )
           .join("")}
       </div>
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-        ${sourceLink(meta)}
+      ${internalSourceLine(meta)}
+    </section>
+  `;
+}
+
+function releaseEvidencePanel() {
+  if (persona().id !== "cto") return "";
+
+  const meta = panelWidgetMeta("releaseEvidence");
+  const receiptStatus = transactionWidgetStatus();
+  const total = totals();
+  const seededValue = (value) => (state.strictLive ? "Gated" : value);
+  const seededStatus = (status) => (state.strictLive && status !== "real-empty" ? "GATED" : status);
+  const proofSteps = RELEASE_EVIDENCE.proofSteps.map((step) => ({
+    ...step,
+    status: step.label === "Receipt" ? receiptStatus : widgetStatus(step.status),
+    source: sourceDefinition(step.source)
+  }));
+  const proofKicker = state.internalMode
+    ? "VP/CTO board view: release evidence, PR drilldown, and proof readiness."
+    : "Release evidence, PR drilldown, and board-ready assurance summary.";
+
+  return `
+    <section class="panel release-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Release Evidence Dossier</h2>
+          <p class="panel-kicker">${escapeHtml(proofKicker)}</p>
+        </div>
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          ${sourceTag(receiptStatus)}
+        </div>
       </div>
+      <div class="release-hero">
+        <div>
+          <div class="release-label">${escapeHtml(RELEASE_EVIDENCE.repo)}</div>
+          <h3>Release ${escapeHtml(RELEASE_EVIDENCE.release)}</h3>
+          <p>${escapeHtml(RELEASE_EVIDENCE.summary)}</p>
+        </div>
+        <button class="action-button primary" data-action="export-board">Export summary</button>
+      </div>
+      <div class="release-kpis">
+        ${RELEASE_EVIDENCE.kpis
+          .map(
+            ([label, value, status]) => `
+              <div class="release-kpi">
+                <span>${escapeHtml(label)}</span>
+                <strong>${escapeHtml(seededValue(value))}</strong>
+                ${state.internalMode ? `<em>${escapeHtml(seededStatus(status))}</em>` : ""}
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="release-table" role="table" aria-label="Release PR evidence">
+        <div class="release-row release-head" role="row">
+          <span>PR / change</span>
+          <span>Owner</span>
+          <span>AI lines</span>
+          <span>Accepted</span>
+          <span>Proof</span>
+        </div>
+        ${RELEASE_EVIDENCE.prs
+          .map(
+            (pr) => `
+              <div class="release-row" role="row">
+                <span>
+                  <strong>${escapeHtml(pr.id)}</strong>
+                  <small>${escapeHtml(pr.title)}</small>
+                  <small>Commit ${escapeHtml(pr.commit)}</small>
+                </span>
+                <span>${escapeHtml(pr.owner)}</span>
+                <span>${escapeHtml(seededValue(pr.aiLines))}</span>
+                <span>${escapeHtml(state.strictLive ? "Gated" : `${number(pr.acceptedEdits)} edits`)}</span>
+                <span>
+                  ${customerProofState(pr.receipt === "real-empty" ? receiptStatus : widgetStatus(pr.receipt))}
+                  <small>${escapeHtml(pr.risk)}</small>
+                </span>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="proof-rail">
+        ${proofSteps
+          .map(
+            (step) => `
+              <article class="proof-step">
+                <div>
+                  <h3>${escapeHtml(step.label)}</h3>
+                  <p>${escapeHtml(state.internalMode ? step.detail : step.customerDetail)}</p>
+                  ${state.internalMode ? `<span>${escapeHtml(step.source.label)}</span>` : ""}
+                </div>
+                ${customerProofState(step.status)}
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="release-live-note">
+        ${escapeHtml(state.internalMode ? "Live POC context" : "Operational context")}: ${number(total.pods || 0)} pods, ${number(total.nodes || 0)} nodes, ${number(total.contracts || 0)} contracts${state.internalMode ? `, ${number(total.transactions || 0)} transactions` : ""}.
+      </div>
+      ${internalSourceLine({ ...meta, source: sourceDefinition("sentinelTransactions") })}
     </section>
   `;
 }
@@ -888,12 +1197,16 @@ function topologyPanel() {
 function scenarioPanel() {
   const item = scenario();
   const meta = panelWidgetMeta("seededScenario");
+  const title = state.internalMode ? "Pilot Scenario" : "Evidence Summary";
+  const kicker = state.internalMode
+    ? "A coherent staged story over the live local POC base."
+    : "Focused assurance signals for this operating view.";
   return `
     <section class="panel scenario-panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Pilot Scenario</h2>
-          <p class="panel-kicker">A coherent staged story over the live local POC base.</p>
+          <h2 class="panel-title">${escapeHtml(title)}</h2>
+          <p class="panel-kicker">${escapeHtml(kicker)}</p>
         </div>
         ${sourceTag(meta.status)}
       </div>
@@ -913,21 +1226,23 @@ function scenarioPanel() {
           )
           .join("")}
       </div>
-      <ul class="scenario-trail">
-        ${item.trail
-          .map(
-            ([label, detail]) => `
-              <li>
-                <span>${escapeHtml(label)}</span>
-                <p>${escapeHtml(detail)}</p>
-              </li>
-            `
-          )
-          .join("")}
-      </ul>
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-      </div>
+      ${
+        state.internalMode
+          ? `<ul class="scenario-trail">
+              ${item.trail
+                .map(
+                  ([label, detail]) => `
+                    <li>
+                      <span>${escapeHtml(label)}</span>
+                      <p>${escapeHtml(detail)}</p>
+                    </li>
+                  `
+                )
+                .join("")}
+            </ul>`
+          : ""
+      }
+      ${internalSourceLine(meta, false)}
     </section>
   `;
 }
@@ -948,8 +1263,8 @@ function evidenceSpinePanel() {
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Shared Evidence Spine</h2>
-          <p class="panel-kicker">One truth model, many persona lenses. Seeded joins are visible until they become live.</p>
+          <h2 class="panel-title">${escapeHtml(state.internalMode ? "Shared Evidence Spine" : "Evidence Flow")}</h2>
+          <p class="panel-kicker">${escapeHtml(state.internalMode ? "One truth model, many persona lenses. Seeded joins are visible until they become live." : "One evidence model powering every role-specific view.")}</p>
         </div>
         ${sourceTag(meta.status)}
       </div>
@@ -962,16 +1277,14 @@ function evidenceSpinePanel() {
                   <h3>${escapeHtml(step.label)}</h3>
                   ${sourceTag(step.status)}
                 </div>
-                <p>${escapeHtml(step.detail)}</p>
-                <span>${escapeHtml(step.source.label)}</span>
+                <p>${escapeHtml(state.internalMode ? step.detail : step.customerDetail)}</p>
+                ${state.internalMode ? `<span>${escapeHtml(step.source.label)}</span>` : ""}
               </article>
             `
           )
           .join("")}
       </div>
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-      </div>
+      ${internalSourceLine(meta, false)}
     </section>
   `;
 }
@@ -999,9 +1312,7 @@ function insightPanel() {
           )
           .join("")}
       </div>
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-      </div>
+      ${internalSourceLine(meta, false)}
     </section>
   `;
 }
@@ -1020,8 +1331,8 @@ function chartPanel() {
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Signal Mix</h2>
-          <p class="panel-kicker">Relative focus areas for this persona dashboard.</p>
+          <h2 class="panel-title">${escapeHtml(state.internalMode ? "Signal Mix" : "Operating Signals")}</h2>
+          <p class="panel-kicker">${escapeHtml(state.internalMode ? "Relative focus areas for this persona dashboard." : "Activity and assurance signals for the selected operating window.")}</p>
         </div>
         ${sourceTag(meta.status)}
       </div>
@@ -1037,32 +1348,32 @@ function chartPanel() {
           )
           .join("")}
       </div>
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-      </div>
+      ${internalSourceLine(meta, false)}
     </section>
   `;
 }
 
 function sourcePanel() {
+  const panelKeys = [
+    ...(persona().id === "cto" ? ["releaseEvidence"] : []),
+    "platformHealth",
+    "personaView",
+    "signalMix",
+    "demoLadder",
+    "decisionQueue",
+    "appletInventory",
+    "localApps",
+    "advisoryNotes",
+    "transactionProof",
+    "seededScenario",
+    "evidenceSpine"
+  ];
   const rows = [
     ...persona().metrics.map(([label, kind]) => ({
       label,
       meta: metricWidgetMeta(kind)
     })),
-    ...[
-      "platformHealth",
-      "personaView",
-      "signalMix",
-      "demoLadder",
-      "decisionQueue",
-      "appletInventory",
-      "localApps",
-      "advisoryNotes",
-      "transactionProof",
-      "seededScenario",
-      "evidenceSpine"
-    ].map((key) => {
+    ...panelKeys.map((key) => {
       const meta = panelWidgetMeta(key);
       return { label: meta.label, meta };
     })
@@ -1145,8 +1456,8 @@ function decisionPanel() {
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Decision Queue</h2>
-          <p class="panel-kicker">The questions this dashboard should answer first.</p>
+          <h2 class="panel-title">${escapeHtml(state.internalMode ? "Decision Queue" : "Recommended Actions")}</h2>
+          <p class="panel-kicker">${escapeHtml(state.internalMode ? "The questions this dashboard should answer first." : "Priority decisions and follow-through for this role.")}</p>
         </div>
         ${sourceTag(meta.status)}
       </div>
@@ -1162,9 +1473,7 @@ function decisionPanel() {
           )
           .join("")}
       </ul>
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-      </div>
+      ${internalSourceLine(meta, false)}
     </section>
   `;
 }
@@ -1172,12 +1481,15 @@ function decisionPanel() {
 function contractsPanel() {
   const visibleContracts = contracts().slice(0, 5);
   const meta = panelWidgetMeta("appletInventory");
+  const kicker = state.internalMode
+    ? "Sanitized contract list from the local platform where available."
+    : "Verified applets and smart contracts available to this workspace.";
   return `
     <section class="panel">
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Applet Inventory</h2>
-          <p class="panel-kicker">Sanitized contract list from the local platform where available.</p>
+          <p class="panel-kicker">${escapeHtml(kicker)}</p>
         </div>
         ${sourceTag(meta.status)}
       </div>
@@ -1200,10 +1512,7 @@ function contractsPanel() {
             </ul>`
           : `<div class="empty-state">No contracts returned yet.</div>`
       }
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-        ${sourceLink(meta)}
-      </div>
+      ${internalSourceLine(meta)}
     </section>
   `;
 }
@@ -1222,8 +1531,8 @@ function linksPanel() {
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Local Apps</h2>
-          <p class="panel-kicker">Open the source product view when raw evidence is needed.</p>
+          <h2 class="panel-title">${escapeHtml(state.internalMode ? "Local Apps" : "Connected Apps")}</h2>
+          <p class="panel-kicker">${escapeHtml(state.internalMode ? "Open the source product view when raw evidence is needed." : "Connected Weilliptic apps for deeper analysis and workflow action.")}</p>
         </div>
         ${sourceTag(meta.status)}
       </div>
@@ -1235,9 +1544,11 @@ function linksPanel() {
               const url = applet.url || APP_LINKS[key === "pensieve" ? "insights" : key] || "";
               const appletStatus =
                 state.snapshot?.source === "live" ? (applet.ok ? "live" : "gated") : "real-empty";
-              const appletDetail = applet.ok
-                ? `${detail}. Address: ${applet.address || "discovered"}`
-                : `${detail}. ${applet.error || "Discovery pending."}`;
+              const appletDetail = state.internalMode
+                ? applet.ok
+                  ? `${detail}. Address: ${applet.address || "discovered"}`
+                  : `${detail}. ${applet.error || "Discovery pending."}`
+                : detail;
               return `
                 <li class="link-row">
                   <div>
@@ -1254,10 +1565,7 @@ function linksPanel() {
           )
           .join("")}
       </ul>
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-        ${sourceLink(meta)}
-      </div>
+      ${internalSourceLine(meta)}
     </section>
   `;
 }
@@ -1265,12 +1573,13 @@ function linksPanel() {
 function transactionPanel() {
   const rows = transactions();
   const meta = panelWidgetMeta("transactionProof");
+  if (!state.internalMode && !rows.length) return "";
   return `
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Transaction Proof</h2>
-          <p class="panel-kicker">Raw receipt/transaction rows from the local chain API when present.</p>
+          <h2 class="panel-title">${escapeHtml(state.internalMode ? "Transaction Proof" : "Proof Explorer")}</h2>
+          <p class="panel-kicker">${escapeHtml(state.internalMode ? "Raw receipt/transaction rows from the local chain API when present." : "Searchable proof events for the selected workspace.")}</p>
         </div>
         ${sourceTag(meta.status)}
       </div>
@@ -1291,12 +1600,9 @@ function transactionPanel() {
                 )
                 .join("")}
             </ul>`
-          : `<div class="empty-state">ListTransactions is reachable, but this local POC currently has zero transaction rows.</div>`
+          : `<div class="empty-state">${escapeHtml(state.internalMode ? "ListTransactions is reachable, but this local POC currently has zero transaction rows." : "No proof events in the selected time range.")}</div>`
       }
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-        ${sourceLink(meta)}
-      </div>
+      ${internalSourceLine(meta)}
     </section>
   `;
 }
@@ -1308,8 +1614,8 @@ function notesPanel() {
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Advisory Notes</h2>
-          <p class="panel-kicker">External recommendations and review feedback for ${escapeHtml(persona().name)}.</p>
+          <h2 class="panel-title">${escapeHtml(state.internalMode ? "Advisory Notes" : "Review Notes")}</h2>
+          <p class="panel-kicker">${escapeHtml(state.internalMode ? `External recommendations and review feedback for ${persona().name}.` : `Private review notes for ${persona().name}.`)}</p>
         </div>
         <div class="panel-actions">
           ${sourceTag(meta.status)}
@@ -1319,9 +1625,7 @@ function notesPanel() {
       <div class="notes-box">
         <textarea data-notes="${escapeHtml(state.personaId)}" placeholder="Paste customer, advisory, or stakeholder notes here.">${escapeHtml(noteValue)}</textarea>
       </div>
-      <div class="panel-source">
-        <span>${escapeHtml(widgetSourceLine(meta))}</span>
-      </div>
+      ${internalSourceLine(meta, false)}
     </section>
   `;
 }
@@ -1395,7 +1699,7 @@ function renderSidebar() {
 function render() {
   const p = persona();
   app().innerHTML = `
-    <div class="app-layout" style="--accent: ${p.accent}">
+    <div class="app-layout ${state.internalMode ? "internal-mode" : "customer-mode"}" style="--accent: ${p.accent}">
       ${renderSidebar()}
       <main class="main">
         <div class="topbar">
@@ -1404,10 +1708,15 @@ function render() {
             <h1 class="page-title">${escapeHtml(p.title)}</h1>
             <p class="page-subtitle">${escapeHtml(p.outcome)}</p>
             <div class="title-badges">
-              ${sourceTag(maturitySource())}
-              <span class="tag">${escapeHtml(p.maturity)}</span>
-              <span class="tag">${escapeHtml(p.wedge)}</span>
-              <span class="tag">${escapeHtml(p.buyer)}</span>
+              ${
+                state.internalMode
+                  ? `${sourceTag(maturitySource())}
+                    <span class="tag">${escapeHtml(p.maturity)}</span>
+                    <span class="tag">${escapeHtml(p.wedge)}</span>
+                    <span class="tag">${escapeHtml(p.buyer)}</span>`
+                  : `<span class="tag customer-tag">${escapeHtml(p.role)}</span>
+                    <span class="tag customer-tag">Assurance workspace</span>`
+              }
             </div>
           </div>
           <div class="actions">
@@ -1420,7 +1729,7 @@ function render() {
                 )
                 .join("")}
             </div>
-            <button class="action-button" data-action="toggle-live">${state.strictLive ? "Strict live" : "Live + staged"}</button>
+            ${state.internalMode ? `<button class="action-button" data-action="toggle-live">${state.strictLive ? "Strict live" : "Live + staged"}</button>` : ""}
             <button class="icon-button" data-action="refresh" title="Refresh data" aria-label="Refresh data">
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -1431,17 +1740,17 @@ function render() {
         </div>
 
         <div class="metric-grid">${metricCards()}</div>
-        <div class="dashboard-grid">
+      <div class="dashboard-grid">
           <div>
             ${topologyPanel()}
+            ${releaseEvidencePanel()}
             ${scenarioPanel()}
             ${evidenceSpinePanel()}
             ${insightPanel()}
             ${chartPanel()}
           </div>
           <div>
-            ${salesMotionPanel()}
-            ${sourcePanel()}
+            ${state.internalMode ? `${salesMotionPanel()}${sourcePanel()}` : ""}
             ${decisionPanel()}
             ${contractsPanel()}
             ${transactionPanel()}
@@ -1480,6 +1789,7 @@ function bindEvents() {
         render();
       }
       if (action === "export") exportNotes();
+      if (action === "export-board") exportBoardSummary();
     });
   });
 
@@ -1523,5 +1833,9 @@ async function refresh() {
     render();
   }
 }
+
+window.weillipticPersonaDashboard = {
+  boardSummaryMarkdown
+};
 
 refresh();
