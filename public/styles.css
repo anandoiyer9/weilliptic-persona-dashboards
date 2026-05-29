@@ -647,6 +647,11 @@ textarea {
   font-size: 12px;
 }
 
+.readiness-kpis .topology-value {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
 .bar-track {
   height: 8px;
   margin-top: 18px;

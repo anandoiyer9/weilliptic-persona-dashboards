@@ -1,11 +1,14 @@
 import http from "node:http";
 import https from "node:https";
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "public");
+const demoDataDir = path.join(__dirname, ".weilliptic-demo");
+const evidenceEventsFile = path.join(demoDataDir, "evidence-events.jsonl");
 const port = Number.parseInt(process.env.PORT || "4174", 10);
 const host = process.env.HOST || "127.0.0.1";
 
@@ -37,7 +40,7 @@ function json(res, status, body) {
   res.end(JSON.stringify(body, null, 2));
 }
 
-function requestJson(url, { method = "GET", body, timeoutMs = 4500 } = {}) {
+function requestJsonOnce(url, { method = "GET", body, timeoutMs = 4500 } = {}) {
   return new Promise((resolve, reject) => {
     const target = new URL(url);
     const payload = body ? JSON.stringify(body) : undefined;
@@ -87,6 +90,21 @@ function requestJson(url, { method = "GET", body, timeoutMs = 4500 } = {}) {
     if (payload) req.write(payload);
     req.end();
   });
+}
+
+async function requestJson(url, options = {}) {
+  const retries = Number.isFinite(options.retries) ? options.retries : 1;
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      return await requestJsonOnce(url, options);
+    } catch (error) {
+      lastError = error;
+      if (attempt >= retries) break;
+      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    }
+  }
+  throw lastError;
 }
 
 async function safe(label, fn) {
@@ -202,14 +220,17 @@ function normalizeContracts(contractResult) {
       ...asArray(contract.methods || contract.method_names || contract.functions),
       ...methodMapping
     ];
-    const methods = rawMethods
-      .map((method) =>
-        typeof method === "string"
-          ? method
-          : pickString(method, ["name", "method_name", "function_name"])
+    const methods = [
+      ...new Set(
+        rawMethods
+          .map((method) =>
+            typeof method === "string"
+              ? method
+              : pickString(method, ["name", "method_name", "function_name"])
+          )
+          .filter(Boolean)
       )
-      .filter(Boolean)
-      .slice(0, 12);
+    ];
 
     return {
       name: pickString(
@@ -316,6 +337,125 @@ function demoSnapshot(reason = "Local Weilliptic APIs were not reachable from th
   };
 }
 
+const capabilityDefinitions = [
+  {
+    key: "platform-topology",
+    label: "Platform topology and applet inventory",
+    tier: "Tier 1",
+    source: "Sentinel ClusterManagement",
+    sentinel: ["GetPodInfo", "GetCountAndSmartContracts"],
+    fields: ["pods", "nodes", "contracts"],
+    note: "Valid for platform health only; not adoption or productivity."
+  },
+  {
+    key: "transaction-proof",
+    label: "Transaction and receipt proof rows",
+    tier: "Tier 1",
+    source: "Sentinel ClusterManagement",
+    sentinel: ["ListTransactions"],
+    fields: ["transactions", "receipt anchors"],
+    note: "Queryable locally; this POC may legitimately return zero rows."
+  },
+  {
+    key: "codensics-tokenomics",
+    label: "Codensics tokenomics and team usage",
+    tier: "Tier 2",
+    source: "codensics::weil",
+    contract: "codensics::weil",
+    methods: ["get_tokens_for", "get_token_history", "get_org_burn_chart", "get_members"],
+    fields: ["developer credits", "team members", "burn chart"],
+    requiresWallet: true,
+    note: "The contract exposes the needed methods, but calls require wallet/session handling."
+  },
+  {
+    key: "auditor-receipts",
+    label: "Auditor receipts and billing usage",
+    tier: "Tier 2",
+    source: "auditor::weil",
+    contract: "auditor::weil",
+    methods: [
+      "audit",
+      "read_receipt",
+      "get_receipt_for_commit",
+      "validate_and_persist_receipt",
+      "get_billing_usage",
+      "get_billing_usage_for_team"
+    ],
+    fields: ["receipt", "commit receipt", "billing usage"],
+    requiresWallet: true,
+    note: "This is the strongest path for real receipt-backed demo depth once wallet auth is wired."
+  },
+  {
+    key: "wallet-token-balance",
+    label: "Wallet token balance and WUSD movement",
+    tier: "Tier 2",
+    source: "wusd::weil",
+    contract: "wusd::weil",
+    methods: ["balance_for", "transfer", "credit", "debit", "allowance"],
+    fields: ["wallet balance", "token movement"],
+    requiresWallet: true,
+    note: "Useful for CFO/FinOps only after wallet identities are mapped to people or teams."
+  },
+  {
+    key: "identity-context",
+    label: "Wallet identity and tool context",
+    tier: "Tier 2",
+    source: "identity_registry::weil",
+    contract: "identity_registry::weil",
+    methods: ["register_identity", "get_identity", "set_data", "prompts", "tools"],
+    fields: ["wallet identity", "prompt registry", "tool registry"],
+    requiresWallet: true,
+    note: "This is the bridge between wallet-level receipts and persona-level dashboards."
+  },
+  {
+    key: "workflow-execution-context",
+    label: "Agent workflow execution context",
+    tier: "Tier 2",
+    source: "flow_registry::weil",
+    contract: "flow_registry::weil",
+    methods: [
+      "persist_execution_context",
+      "get_execution_context",
+      "flows_in_progress",
+      "num_flows_processed"
+    ],
+    fields: ["agent run context", "workflow state"],
+    requiresWallet: true,
+    note: "Best fit for regulated-agent replay once the app records run IDs and evidence hashes."
+  },
+  {
+    key: "agent-task-execution",
+    label: "Agent task execution",
+    tier: "Tier 2",
+    source: "base_agent_helper::weil",
+    contract: "base_agent_helper::weil",
+    methods: ["run_task"],
+    fields: ["agent task"],
+    requiresWallet: true,
+    note: "Execution alone is not enough; it needs surrounding evidence events and human acceptance."
+  },
+  {
+    key: "pensieve-config",
+    label: "Pensieve configuration and org context",
+    tier: "Tier 2",
+    source: "pensieve::weil",
+    contract: "pensieve::weil",
+    methods: ["get_config_values"],
+    fields: ["org context", "analytics config"],
+    requiresWallet: true,
+    note: "Potential source for identity and analytics context, but local auth/session handling is still required."
+  }
+];
+
+const businessFieldDefinitions = [
+  ["Developer identity", "identity-context", "Wallet-level identity exists; per-person/org mapping needs wallet/auth plus Pensieve or Codensics context."],
+  ["Tool name", "identity-context", "Tool registry and Codensics metadata are plausible sources; the current dashboard still needs ingestion hooks."],
+  ["Commit hash", "auditor-receipts", "Auditor exposes commit receipt methods; real values require Codex/Claude hooks or Git integration."],
+  ["Token cost", "codensics-tokenomics", "Codensics token methods are present; provider-dollar invoices remain outside the local POC."],
+  ["Accepted diff", "auditor-receipts", "Codex/Claude integrations can capture accepted edits; dashboard needs wallet-authenticated reads."],
+  ["Receipt keyed by team", "codensics-tokenomics", "Team grouping requires member/org mapping over wallet receipts."]
+];
+
 async function collectSnapshot() {
   const podInfo = await safe("GetPodInfo", () => clusterRequest("GetPodInfo"));
   const podName = podInfo.ok
@@ -372,6 +512,400 @@ async function collectSnapshot() {
   };
 }
 
+function contractByName(snapshot, contractName) {
+  const expected = contractName.toLowerCase();
+  return (snapshot.platform?.contracts || []).find((contract) => {
+    const name = String(contract.name || "").toLowerCase();
+    return name === expected || name.includes(expected);
+  });
+}
+
+function methodSet(contract) {
+  return new Set((contract?.methods || []).map((method) => String(method).toLowerCase()));
+}
+
+function capabilityStatus(definition, snapshot, walletConfigured) {
+  if (snapshot.source !== "live") return "demo-fallback";
+
+  if (definition.sentinel) {
+    if (definition.key === "transaction-proof") {
+      return (snapshot.platform?.totals?.transactions || 0) > 0 ? "live" : "real-empty";
+    }
+    return "live";
+  }
+
+  const contract = contractByName(snapshot, definition.contract || "");
+  if (!contract) return "not-found";
+
+  const methods = methodSet(contract);
+  const missingMethods = (definition.methods || []).filter(
+    (method) => !methods.has(method.toLowerCase())
+  );
+  if (missingMethods.length === (definition.methods || []).length) return "not-found";
+  if (missingMethods.length) return "partial";
+  if (definition.requiresWallet) return walletConfigured ? "wallet-configured" : "wallet-required";
+  return "available";
+}
+
+function buildCapabilityMatrix(snapshot) {
+  const walletConfigured = Boolean(process.env.WEILLIPTIC_ACCOUNT_FILE);
+  const capabilities = capabilityDefinitions.map((definition) => {
+    const contract = definition.contract ? contractByName(snapshot, definition.contract) : null;
+    const methods = methodSet(contract);
+    const missingMethods = (definition.methods || []).filter(
+      (method) => !methods.has(method.toLowerCase())
+    );
+
+    return {
+      key: definition.key,
+      label: definition.label,
+      tier: definition.tier,
+      source: definition.source,
+      status: capabilityStatus(definition, snapshot, walletConfigured),
+      methods: definition.methods || definition.sentinel || [],
+      missingMethods,
+      fields: definition.fields,
+      requiresWallet: Boolean(definition.requiresWallet),
+      contractAddress: contract?.address || "",
+      note: definition.note
+    };
+  });
+
+  const byKey = new Map(capabilities.map((capability) => [capability.key, capability]));
+  const businessFields = businessFieldDefinitions.map(([field, capabilityKey, note]) => {
+    const capability = byKey.get(capabilityKey);
+    return {
+      field,
+      status: capability?.status || "not-found",
+      source: capability?.source || "",
+      note
+    };
+  });
+
+  return { walletConfigured, capabilities, businessFields };
+}
+
+async function evidenceEventCount() {
+  try {
+    const raw = await fs.readFile(evidenceEventsFile, "utf8");
+    return raw.trim() ? raw.trim().split("\n").length : 0;
+  } catch (error) {
+    if (error.code === "ENOENT") return 0;
+    throw error;
+  }
+}
+
+async function collectCapabilities() {
+  const snapshot = await collectSnapshot();
+  const { walletConfigured, capabilities, businessFields } = buildCapabilityMatrix(snapshot);
+  const eventCount = await evidenceEventCount();
+
+  return {
+    source: snapshot.source,
+    generatedAt: new Date().toISOString(),
+    wallet: {
+      configured: walletConfigured,
+      accountFileEnv: walletConfigured ? "WEILLIPTIC_ACCOUNT_FILE is set" : "not configured",
+      chainWritesEnabled: false,
+      note: "This scaffold does not create wallets or persist wallet secrets."
+    },
+    platform: snapshot.platform?.totals || {},
+    applets: snapshot.applets || {},
+    localEvidenceStore: {
+      status: "available",
+      path: path.relative(__dirname, evidenceEventsFile),
+      events: eventCount,
+      chainAnchor: walletConfigured ? "pending implementation" : "wallet required"
+    },
+    capabilities,
+    businessFields,
+    nextSteps: [
+      "Configure a demo wallet/account file for each simulated user.",
+      "Wire Codex and Claude Code hooks to POST accepted edits and token usage into /api/evidence/events.",
+      "Connect wallet-authenticated contract calls for Codensics, Auditor, WUSD, identity_registry, and flow_registry.",
+      "Promote local evidence hashes into Auditor or flow_registry receipts once chain write auth is configured."
+    ],
+    errors: snapshot.errors || []
+  };
+}
+
+function canonicalize(value) {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((key) => [key, canonicalize(value[key])])
+  );
+}
+
+function sha256(value) {
+  return crypto.createHash("sha256").update(String(value)).digest("hex");
+}
+
+function hashObject(value) {
+  return sha256(JSON.stringify(canonicalize(value)));
+}
+
+function numberOrZero(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+}
+
+function compactObject(value) {
+  if (!value || typeof value !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined && entry !== null && entry !== "")
+  );
+}
+
+function readJsonBody(req, maxBytes = 1_000_000) {
+  return new Promise((resolve, reject) => {
+    let raw = "";
+    req.setEncoding("utf8");
+    req.on("data", (chunk) => {
+      raw += chunk;
+      if (Buffer.byteLength(raw) > maxBytes) {
+        reject(new Error("Request body too large"));
+        req.destroy();
+      }
+    });
+    req.on("end", () => {
+      if (!raw.trim()) {
+        resolve({});
+        return;
+      }
+      try {
+        resolve(JSON.parse(raw));
+      } catch (error) {
+        reject(new Error(`Invalid JSON body: ${error.message}`));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+async function appendJsonl(filePath, value) {
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.appendFile(filePath, `${JSON.stringify(value)}\n`, "utf8");
+}
+
+async function readJsonl(filePath, limit = 200) {
+  try {
+    const raw = await fs.readFile(filePath, "utf8");
+    if (!raw.trim()) return [];
+    return raw
+      .trim()
+      .split("\n")
+      .slice(-limit)
+      .map((line) => JSON.parse(line));
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+}
+
+function normalizeIdentity(value, fallbackRole = "") {
+  if (typeof value === "string") return { name: value, role: fallbackRole };
+  return compactObject({
+    id: value?.id,
+    name: value?.name,
+    email: value?.email,
+    wallet: value?.wallet,
+    team: value?.team,
+    role: value?.role || fallbackRole
+  });
+}
+
+function normalizeEvidenceEvent(payload = {}) {
+  const createdAt = payload.createdAt || new Date().toISOString();
+  const rawPrompt = payload.prompt || payload.input || payload.instruction || "";
+  const storeRawPrompt = payload.storeRawPrompt === true;
+  const inputTokens = numberOrZero(payload.tokens?.input ?? payload.inputTokens);
+  const outputTokens = numberOrZero(payload.tokens?.output ?? payload.outputTokens);
+  const costUsd = numberOrZero(payload.costUsd ?? payload.tokens?.costUsd ?? payload.cost?.usd);
+
+  const evidence = {
+    eventId: payload.eventId || crypto.randomUUID(),
+    runId: payload.runId || `run-${createdAt.slice(0, 10)}`,
+    sequence: Number.isFinite(Number(payload.sequence)) ? Number(payload.sequence) : undefined,
+    eventType: payload.eventType || payload.type || "agent_event",
+    vertical: payload.vertical || "",
+    persona: payload.persona || "",
+    actor: normalizeIdentity(payload.actor, "human"),
+    agent: normalizeIdentity(payload.agent, "agent"),
+    tool: typeof payload.tool === "string" ? { name: payload.tool } : compactObject(payload.tool),
+    model: typeof payload.model === "string" ? { name: payload.model } : compactObject(payload.model),
+    prompt: compactObject({
+      hash: payload.promptHash || (rawPrompt ? sha256(rawPrompt) : ""),
+      preview:
+        payload.promptPreview ||
+        payload.promptRedacted ||
+        (rawPrompt ? String(rawPrompt).replace(/\s+/g, " ").slice(0, 220) : ""),
+      stored: storeRawPrompt,
+      raw: storeRawPrompt ? rawPrompt : undefined
+    }),
+    tokens: {
+      input: inputTokens,
+      output: outputTokens,
+      total: inputTokens + outputTokens,
+      costUsd
+    },
+    action:
+      typeof payload.action === "string"
+        ? { summary: payload.action }
+        : compactObject(payload.action),
+    artifact: compactObject(payload.artifact || {}),
+    outcome:
+      typeof payload.outcome === "string"
+        ? { summary: payload.outcome }
+        : compactObject(payload.outcome),
+    policy: compactObject(payload.policy || {}),
+    tags: Array.isArray(payload.tags) ? payload.tags.map(String).slice(0, 20) : [],
+    metadata: compactObject(payload.metadata || {}),
+    createdAt
+  };
+
+  evidence.eventHash = hashObject(evidence);
+  evidence.receipt = {
+    status: process.env.WEILLIPTIC_ACCOUNT_FILE ? "chain-write-pending" : "local-only",
+    anchor: "local-jsonl",
+    hashAlgorithm: "sha256",
+    note: process.env.WEILLIPTIC_ACCOUNT_FILE
+      ? "Wallet is configured, but this scaffold has not enabled contract writes yet."
+      : "Set WEILLIPTIC_ACCOUNT_FILE and wire Auditor/flow_registry writes to anchor this hash on-chain."
+  };
+
+  return evidence;
+}
+
+function summarizeEvidenceEvents(events) {
+  const summary = {
+    generatedAt: new Date().toISOString(),
+    totalEvents: events.length,
+    totalTokens: 0,
+    totalCostUsd: 0,
+    byType: {},
+    byActor: {},
+    byAgent: {},
+    byModel: {},
+    recent: events.slice(-8).reverse()
+  };
+
+  for (const event of events) {
+    summary.totalTokens += numberOrZero(event.tokens?.total);
+    summary.totalCostUsd += numberOrZero(event.tokens?.costUsd);
+    const actor = event.actor?.email || event.actor?.name || "unknown actor";
+    const agent = event.agent?.name || "unknown agent";
+    const model = event.model?.name || "unknown model";
+    summary.byType[event.eventType] = (summary.byType[event.eventType] || 0) + 1;
+    summary.byActor[actor] = (summary.byActor[actor] || 0) + 1;
+    summary.byAgent[agent] = (summary.byAgent[agent] || 0) + 1;
+    summary.byModel[model] = (summary.byModel[model] || 0) + 1;
+  }
+
+  summary.totalCostUsd = Number(summary.totalCostUsd.toFixed(4));
+  return summary;
+}
+
+function simulatedRegulatedEvents() {
+  const runId = `accounting-agent-${Date.now()}`;
+  const base = {
+    runId,
+    vertical: "accounting",
+    persona: "reviewer",
+    actor: { name: "Priya Raman", email: "priya.reviewer@example.com", team: "Assurance" },
+    agent: { name: "Reconciliation Agent", id: "basis-style-recon-agent" },
+    tool: { name: "regulated-workflow-simulator" },
+    model: { name: "demo-model", provider: "local-demo" },
+    metadata: {
+      client: "Staged Manufacturing Co.",
+      workpaper: "cash-recon-2026-05",
+      repo: "regulated-agent-demo"
+    },
+    tags: ["regulated-agent", "accounting", "demo-seed"]
+  };
+
+  return [
+    normalizeEvidenceEvent({
+      ...base,
+      sequence: 1,
+      eventType: "prompt",
+      prompt:
+        "Draft a cash reconciliation workpaper using the bank statement, GL extract, and prior-period support. Flag unexplained variances above materiality.",
+      inputTokens: 1840,
+      outputTokens: 420,
+      costUsd: 0.071,
+      action: { type: "instruction", summary: "Reviewer starts reconciliation workflow." }
+    }),
+    normalizeEvidenceEvent({
+      ...base,
+      sequence: 2,
+      eventType: "agent_action",
+      inputTokens: 1260,
+      outputTokens: 980,
+      costUsd: 0.096,
+      action: {
+        type: "analysis",
+        summary: "Agent matched bank statement to GL extract and identified one variance."
+      },
+      artifact: {
+        file: "workpapers/cash-recon-2026-05.md",
+        repo: "regulated-agent-demo"
+      },
+      outcome: { status: "needs_review", summary: "Variance requires reviewer support." },
+      policy: { status: "warned", version: "materiality-v1" }
+    }),
+    normalizeEvidenceEvent({
+      ...base,
+      sequence: 3,
+      eventType: "human_acceptance",
+      inputTokens: 180,
+      outputTokens: 90,
+      costUsd: 0.008,
+      action: {
+        type: "acceptance",
+        summary: "Reviewer accepted the supported matches and rejected unsupported variance wording."
+      },
+      artifact: {
+        file: "workpapers/cash-recon-2026-05.md",
+        commit: "demo-pending",
+        branch: "review/cash-recon"
+      },
+      outcome: { status: "approved_with_exception", summary: "One follow-up item remains." },
+      policy: { status: "allowed", version: "human-review-v1" }
+    })
+  ];
+}
+
+async function handleEvidenceEventCreate(req, res) {
+  const payload = await readJsonBody(req);
+  const event = normalizeEvidenceEvent(payload);
+  await appendJsonl(evidenceEventsFile, event);
+  json(res, 201, {
+    ok: true,
+    eventId: event.eventId,
+    eventHash: event.eventHash,
+    receipt: event.receipt,
+    proofPath: {
+      localStore: path.relative(__dirname, evidenceEventsFile),
+      chain: event.receipt.status
+    },
+    event
+  });
+}
+
+async function handleEvidenceSimulate(res) {
+  const events = simulatedRegulatedEvents();
+  for (const event of events) await appendJsonl(evidenceEventsFile, event);
+  json(res, 201, {
+    ok: true,
+    inserted: events.length,
+    runId: events[0]?.runId || "",
+    eventHashes: events.map((event) => event.eventHash)
+  });
+}
+
 async function serveStatic(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const requestPath = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
@@ -406,6 +940,30 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     if (url.pathname === "/api/weilliptic/snapshot") {
       json(res, 200, await collectSnapshot());
+      return;
+    }
+    if (url.pathname === "/api/weilliptic/capabilities") {
+      json(res, 200, await collectCapabilities());
+      return;
+    }
+    if (url.pathname === "/api/evidence/events" && req.method === "POST") {
+      await handleEvidenceEventCreate(req, res);
+      return;
+    }
+    if (url.pathname === "/api/evidence/events" && req.method === "GET") {
+      const limit = Number.parseInt(url.searchParams.get("limit") || "100", 10);
+      json(res, 200, {
+        ok: true,
+        events: await readJsonl(evidenceEventsFile, Math.min(Math.max(limit || 100, 1), 500))
+      });
+      return;
+    }
+    if (url.pathname === "/api/evidence/summary") {
+      json(res, 200, summarizeEvidenceEvents(await readJsonl(evidenceEventsFile, 1000)));
+      return;
+    }
+    if (url.pathname === "/api/evidence/simulate" && req.method === "POST") {
+      await handleEvidenceSimulate(res);
       return;
     }
     if (url.pathname === "/api/health") {

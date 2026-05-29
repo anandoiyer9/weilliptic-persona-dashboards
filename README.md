@@ -32,6 +32,7 @@ Customer-facing routes:
 Internal source-truth mode:
 
 - Add `internal=1` to any route, for example `http://localhost:4174/?internal=1&mode=regulated&vertical=insurance`.
+- Internal mode now includes a real-instrumentation readiness panel that shows wallet status, local evidence-event count, and contract-method readiness.
 
 ## What It Does
 
@@ -52,11 +53,16 @@ Internal source-truth mode:
 
 ## Local API Inputs
 
-The server currently uses these Weilliptic request types:
+The server currently uses these Weilliptic request types and local endpoints:
 
 - `GetPodInfo`
 - `GetCountAndSmartContracts`
 - `ListTransactions`
 - Local applet `get_applet_address`
+- `GET /api/weilliptic/capabilities`
+- `POST /api/evidence/events`
+- `GET /api/evidence/events`
+- `GET /api/evidence/summary`
+- `POST /api/evidence/simulate`
 
-The next useful integration layer is wallet-authenticated applet calls for Codensics, Pensieve, Auditor, and billing/token methods.
+The next useful integration layer is wallet-authenticated applet calls for Codensics, Pensieve, Auditor, identity, flow registry, and billing/token methods. See `docs/real-instrumentation.md`.

@@ -481,6 +481,15 @@ const FALLBACK_SNAPSHOT = {
   applets: {}
 };
 
+const FALLBACK_CAPABILITIES = {
+  source: "demo",
+  wallet: { configured: false, accountFileEnv: "not configured", chainWritesEnabled: false },
+  localEvidenceStore: { status: "available", path: ".weilliptic-demo/evidence-events.jsonl", events: 0 },
+  capabilities: [],
+  businessFields: [],
+  nextSteps: []
+};
+
 const params = new URLSearchParams(window.location.search);
 const INTERNAL_MODE = params.get("internal") === "1" || window.location.hash === "#internal";
 const INITIAL_MODE = DEMO_MODES[params.get("mode")] ? params.get("mode") : "generic";
@@ -508,6 +517,8 @@ const state = {
   internalMode: INTERNAL_MODE,
   strictLive: false,
   snapshot: FALLBACK_SNAPSHOT,
+  capabilities: FALLBACK_CAPABILITIES,
+  evidenceSummary: null,
   loading: true,
   error: "",
   notes: JSON.parse(localStorage.getItem("weilliptic-persona-notes") || "{}")
@@ -609,6 +620,12 @@ const SOURCE_CATALOG = {
     label: "Local review notes",
     endpoint: "Browser localStorage only",
     app: "Dashboard",
+    link: ""
+  },
+  localEvidence: {
+    label: "Local evidence event store",
+    endpoint: "POST /api/evidence/events, GET /api/evidence/summary",
+    app: "Dashboard API",
     link: ""
   }
 };
@@ -718,6 +735,12 @@ const PANEL_WIDGET_SOURCES = {
     source: "appletDiscovery",
     status: "live",
     evidence: "Deep links point to installed local apps; some apps remain wallet-gated."
+  },
+  instrumentationReadiness: {
+    label: "Instrumentation Readiness",
+    source: "localEvidence",
+    status: "real-empty",
+    evidence: "Local evidence API is available; chain anchoring waits for wallet-authenticated contract writes."
   },
   advisoryNotes: {
     label: "Advisory Notes",
@@ -2014,6 +2037,9 @@ function panelWidgetMeta(panelKey) {
   if (panelKey === "transactionProof") {
     status = transactionWidgetStatus();
   }
+  if (panelKey === "instrumentationReadiness") {
+    status = (state.evidenceSummary?.totalEvents || 0) > 0 ? "live" : "real-empty";
+  }
   const source = sourceDefinition(base.source);
   return {
     ...base,
@@ -3076,6 +3102,7 @@ function sourcePanel() {
   const panelKeys = [
     ...(persona().id === "cto" ? ["releaseEvidence"] : []),
     ...(state.mode === "regulated" ? ["regulatedWorkflow", "evidencePackage"] : []),
+    "instrumentationReadiness",
     "platformHealth",
     "personaView",
     "signalMix",
@@ -3134,6 +3161,102 @@ function sourcePanel() {
           )
           .join("")}
       </ul>
+    </section>
+  `;
+}
+
+function capabilityStatusTag(status) {
+  const statusMap = {
+    live: "live",
+    available: "live",
+    "wallet-configured": "gated",
+    "wallet-required": "gated",
+    partial: "gated",
+    "real-empty": "real-empty",
+    "demo-fallback": "seeded",
+    "not-found": "roadmap"
+  };
+  const labelMap = {
+    live: "LIVE",
+    available: "AVAILABLE",
+    "wallet-configured": "WALLET",
+    "wallet-required": "WALLET",
+    partial: "PARTIAL",
+    "real-empty": "REAL_EMPTY",
+    "demo-fallback": "DEMO",
+    "not-found": "MISSING"
+  };
+  const className = statusMap[status] || "seeded";
+  return `<span class="tag ${className}">${escapeHtml(labelMap[status] || status || "PENDING")}</span>`;
+}
+
+function instrumentationPanel() {
+  if (!state.internalMode) return "";
+  const meta = panelWidgetMeta("instrumentationReadiness");
+  const caps = state.capabilities || FALLBACK_CAPABILITIES;
+  const summary = state.evidenceSummary || { totalEvents: 0, totalTokens: 0, totalCostUsd: 0 };
+  const wanted = [
+    "auditor-receipts",
+    "codensics-tokenomics",
+    "identity-context",
+    "workflow-execution-context",
+    "wallet-token-balance",
+    "transaction-proof"
+  ];
+  const rows = wanted
+    .map((key) => (caps.capabilities || []).find((capability) => capability.key === key))
+    .filter(Boolean);
+  const walletLabel = caps.wallet?.configured ? "Configured" : "Not configured";
+
+  return `
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Real Instrumentation</h2>
+          <p class="panel-kicker">Readiness for replacing staged widgets with wallet-backed evidence.</p>
+        </div>
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          <button class="action-button" data-action="simulate-evidence">Seed Local Events</button>
+        </div>
+      </div>
+      <div class="topology readiness-kpis">
+        <div class="topology-item">
+          <div class="topology-value">${number(summary.totalEvents || 0)}</div>
+          <div class="topology-label">Local events</div>
+        </div>
+        <div class="topology-item">
+          <div class="topology-value">${number(summary.totalTokens || 0)}</div>
+          <div class="topology-label">Tracked tokens</div>
+        </div>
+        <div class="topology-item">
+          <div class="topology-value">${escapeHtml(walletLabel)}</div>
+          <div class="topology-label">Wallet auth</div>
+        </div>
+      </div>
+      <ul class="source-list">
+        ${
+          rows.length
+            ? rows
+                .map(
+                  (capability) => `
+                    <li class="source-row">
+                      <div>
+                        <div class="source-name">${escapeHtml(capability.label)}</div>
+                        <div class="source-detail">${escapeHtml(`${capability.source} · ${(capability.methods || []).slice(0, 4).join(", ")}`)}</div>
+                        <div class="source-detail">${escapeHtml(capability.note || "")}</div>
+                      </div>
+                      <div class="source-actions">
+                        ${capabilityStatusTag(capability.status)}
+                      </div>
+                    </li>
+                  `
+                )
+                .join("")
+            : `<li class="source-row"><div class="source-detail">Capability API has not returned data yet.</div></li>`
+        }
+      </ul>
+      ${internalSourceLine(meta, false)}
     </section>
   `;
 }
@@ -3588,7 +3711,7 @@ function render() {
             ${mainColumnPanels()}
           </div>
           <div>
-            ${state.internalMode ? `${salesMotionPanel()}${sourcePanel()}` : ""}
+            ${state.internalMode ? `${instrumentationPanel()}${salesMotionPanel()}${sourcePanel()}` : ""}
             ${decisionPanel()}
             ${contractsPanel()}
             ${transactionPanel()}
@@ -3662,6 +3785,7 @@ function bindEvents() {
       if (action === "export") exportNotes();
       if (action === "export-board") exportBoardSummary();
       if (action === "export-evidence") exportEvidencePackage();
+      if (action === "simulate-evidence") simulateEvidence();
     });
   });
 
@@ -3689,17 +3813,40 @@ function exportNotes() {
   URL.revokeObjectURL(url);
 }
 
+async function simulateEvidence() {
+  state.loading = true;
+  render();
+  try {
+    const response = await fetch("/api/evidence/simulate", { method: "POST", cache: "no-store" });
+    if (!response.ok) throw new Error(`Evidence simulator returned ${response.status}`);
+    await refresh();
+  } catch (error) {
+    state.error = error.message;
+    state.loading = false;
+    render();
+  }
+}
+
 async function refresh() {
   state.loading = true;
   state.error = "";
   render();
   try {
-    const response = await fetch("/api/weilliptic/snapshot", { cache: "no-store" });
-    if (!response.ok) throw new Error(`Dashboard API returned ${response.status}`);
-    state.snapshot = await response.json();
+    const requests = [fetch("/api/weilliptic/snapshot", { cache: "no-store" })];
+    if (state.internalMode) {
+      requests.push(fetch("/api/weilliptic/capabilities", { cache: "no-store" }));
+      requests.push(fetch("/api/evidence/summary", { cache: "no-store" }));
+    }
+    const responses = await Promise.all(requests);
+    if (!responses[0].ok) throw new Error(`Dashboard API returned ${responses[0].status}`);
+    state.snapshot = await responses[0].json();
+    if (state.internalMode && responses[1]?.ok) state.capabilities = await responses[1].json();
+    if (state.internalMode && responses[2]?.ok) state.evidenceSummary = await responses[2].json();
   } catch (error) {
     state.error = error.message;
     state.snapshot = FALLBACK_SNAPSHOT;
+    state.capabilities = FALLBACK_CAPABILITIES;
+    state.evidenceSummary = null;
   } finally {
     state.loading = false;
     render();
