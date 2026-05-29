@@ -484,6 +484,8 @@ const FALLBACK_SNAPSHOT = {
 const params = new URLSearchParams(window.location.search);
 const INTERNAL_MODE = params.get("internal") === "1" || window.location.hash === "#internal";
 const INITIAL_MODE = DEMO_MODES[params.get("mode")] ? params.get("mode") : "generic";
+const VALID_DETAIL_VIEWS = ["cto-release", "cfo-spend", "regulated-replay", "security-replay"];
+const INITIAL_DETAIL_VIEW = VALID_DETAIL_VIEWS.includes(params.get("detail")) ? params.get("detail") : "";
 const INITIAL_VERTICAL =
   INITIAL_MODE === "regulated" && VERTICAL_PROFILES[params.get("vertical")]
     ? params.get("vertical")
@@ -495,6 +497,7 @@ const state = {
   range: "30d",
   mode: INITIAL_MODE,
   vertical: INITIAL_VERTICAL,
+  detailView: INITIAL_DETAIL_VIEW,
   internalMode: INTERNAL_MODE,
   strictLive: false,
   snapshot: FALLBACK_SNAPSHOT,
@@ -750,6 +753,12 @@ const PANEL_WIDGET_SOURCES = {
     source: "salesDeckSeed",
     status: "seeded",
     evidence: "Seeded regulated workflow over the same evidence spine; vertical payloads become live with agent instrumentation."
+  },
+  operatorDrilldown: {
+    label: "Operator Drilldown",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Seeded drilldown rows over the shared evidence spine until repo, wallet, and billing joins are live."
   },
   evidencePackage: {
     label: "Evidence Package",
@@ -1108,6 +1117,140 @@ const FINOPS_LENS = {
     ["Renew with guardrails", "Fund Team A and Platform expansion; attach renewal to accepted-work reporting."],
     ["Reduce waste", "Move Team B into enablement review before increasing seats or token allocation."],
     ["Close ownership gaps", "Require wallet-to-cost-center mapping before month-end chargeback close."]
+  ]
+};
+
+const RELEASE_DRILLDOWN = {
+  title: "PR And Receipt Drilldown",
+  summary:
+    "A release-room view that connects each AI-assisted change to owner, accepted edits, files touched, commit, proof state, and the next action.",
+  kpis: [
+    ["Release owner", "Team A", "Payments platform"],
+    ["Ready PRs", "3 of 4", "One proof row pending"],
+    ["Reviewer coverage", "94%", "Two senior approvals attached"],
+    ["Board export", "Ready", "Gaps called out"]
+  ],
+  rows: [
+    {
+      change: "PR-1842",
+      title: "Auth gateway hardening",
+      owner: "Maya Chen",
+      reviewer: "Jordan Lee",
+      accepted: "84 edits",
+      files: "auth/gateway.ts, auth/session.ts",
+      commit: "a81f0c9",
+      proof: "pending",
+      action: "Generate receipt row"
+    },
+    {
+      change: "PR-1851",
+      title: "Billing ledger reconciliation",
+      owner: "Ravi Nair",
+      reviewer: "Priya Rao",
+      accepted: "61 edits",
+      files: "billing/ledger.ts, billing/reconcile.ts",
+      commit: "bf29d14",
+      proof: "tracked",
+      action: "Attach finance note"
+    },
+    {
+      change: "PR-1857",
+      title: "Agent config registry",
+      owner: "Elena Park",
+      reviewer: "Sam Kim",
+      accepted: "109 edits",
+      files: "agent/config.yml, platform/registry.ts",
+      commit: "c704a2e",
+      proof: "attention",
+      action: "Resolve wallet session"
+    },
+    {
+      change: "PR-1863",
+      title: "Regulated export sanitizer",
+      owner: "Noah Williams",
+      reviewer: "Jordan Lee",
+      accepted: "58 edits",
+      files: "exports/redaction.ts, exports/policy.ts",
+      commit: "d44e91b",
+      proof: "tracked",
+      action: "Complete policy note"
+    }
+  ],
+  trail: [
+    ["Prompt/action", "AI-assisted work is grouped by repo, tool, and release scope."],
+    ["Acceptance", "Human accepted edits are separated from suggestions and mapped to reviewer."],
+    ["Commit", "Accepted work rolls into commits and release evidence."],
+    ["Proof", "Receipt proof remains the handoff into Marauder and audit review."]
+  ],
+  actions: [
+    ["Ship gate", "Proceed with release after wallet session and sanitizer review notes close."],
+    ["Board packet", "Export release evidence with explicit gap owner and proof state."],
+    ["Integration ask", "Prioritize Git and Codensics accepted-edit joins so this view becomes live."]
+  ]
+};
+
+const FINOPS_DRILLDOWN = {
+  title: "Chargeback And Usage Drilldown",
+  summary:
+    "A finance operating view that separates productive AI spend from renewal risk, adoption gaps, and unmapped wallets.",
+  kpis: [
+    ["Month close posture", "Review-ready", "76% spend mapped"],
+    ["Renewal action", "Fund selectively", "Scale Team A and Platform"],
+    ["Waste candidate", "$14.6K", "Low-output usage pool"],
+    ["Owner gap", "$3.1K", "Unmapped wallets"]
+  ],
+  rows: [
+    {
+      center: "Team A / payments",
+      owner: "Director: Priya Rao",
+      spend: "$8.4K",
+      accepted: "43 PRs / 312 edits",
+      leverage: "$195 per PR",
+      coverage: "92%",
+      proof: "tracked",
+      action: "Expand budget"
+    },
+    {
+      center: "Team B / growth",
+      owner: "Director: Marcus Hill",
+      spend: "$11.8K",
+      accepted: "18 PRs / 74 edits",
+      leverage: "$656 per PR",
+      coverage: "61%",
+      proof: "attention",
+      action: "Enablement review"
+    },
+    {
+      center: "Platform",
+      owner: "VP: Elena Park",
+      spend: "$15.2K",
+      accepted: "71 PRs / 402 edits",
+      leverage: "$214 per PR",
+      coverage: "88%",
+      proof: "tracked",
+      action: "Renew seats"
+    },
+    {
+      center: "Unmapped wallets",
+      owner: "Finance exception",
+      spend: "$3.1K",
+      accepted: "Pending mapping",
+      leverage: "Unknown",
+      coverage: "24%",
+      proof: "pending",
+      action: "Require owner"
+    }
+  ],
+  trail: [
+    ["Usage", "Tokens and tool spend are normalized into cost centers."],
+    ["Output", "Spend is connected to accepted PRs and edits, not raw activity counts."],
+    ["Ownership", "Wallets without cost-center mapping become month-close exceptions."],
+    ["Renewal", "Budget decisions use adoption, output, and proof coverage together."]
+  ],
+  actions: [
+    ["Approve expansion", "Increase allocation for Team A and Platform where accepted-work evidence is strong."],
+    ["Hold renewal", "Keep Team B flat until enablement closes the unit-cost gap."],
+    ["Close finance control", "Block month-end chargeback close until unmapped wallets have owners."]
   ]
 };
 
@@ -1494,6 +1637,8 @@ function syncUrl() {
   } else {
     next.searchParams.delete("vertical");
   }
+  if (state.detailView) next.searchParams.set("detail", state.detailView);
+  else next.searchParams.delete("detail");
   window.history.replaceState({}, "", `${next.pathname}${next.search}${next.hash}`);
 }
 
@@ -1562,6 +1707,23 @@ function sourceDefinition(sourceKey) {
 
 function verticalWorkflow() {
   return VERTICAL_WORKFLOWS[state.vertical] || VERTICAL_WORKFLOWS.none;
+}
+
+function defaultDetailView() {
+  if (state.mode === "regulated") return "regulated-replay";
+  if (persona().id === "cto") return "cto-release";
+  if (persona().id === "cfo") return "cfo-spend";
+  return "";
+}
+
+function activeDetailView() {
+  const fallback = defaultDetailView();
+  if (!fallback) return "";
+  if (!state.detailView) return fallback;
+  if (state.mode === "regulated" && ["regulated-replay", "security-replay"].includes(state.detailView)) return state.detailView;
+  if (persona().id === "cto" && state.detailView === "cto-release") return state.detailView;
+  if (persona().id === "cfo" && state.detailView === "cfo-spend") return state.detailView;
+  return fallback;
 }
 
 function isRoadmapPersona() {
@@ -1936,7 +2098,10 @@ function releaseEvidencePanel() {
           <h3>Release ${escapeHtml(RELEASE_EVIDENCE.release)}</h3>
           <p>${escapeHtml(RELEASE_EVIDENCE.summary)}</p>
         </div>
-        <button class="action-button primary" data-action="export-board">Export summary</button>
+        <div class="hero-actions">
+          <button class="action-button primary" data-detail="cto-release">PR drilldown</button>
+          <button class="action-button" data-action="export-board">Export summary</button>
+        </div>
       </div>
       <div class="release-command">
         <div class="confidence-card">
@@ -2054,7 +2219,10 @@ function finopsControlPanel() {
           <h2 class="panel-title">${escapeHtml(FINOPS_LENS.title)}</h2>
           <p class="panel-kicker">${escapeHtml(FINOPS_LENS.summary)}</p>
         </div>
-        ${sourceTag(meta.status)}
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          <button class="action-button" data-detail="cfo-spend">Team drilldown</button>
+        </div>
       </div>
       <div class="finops-kpis">
         ${FINOPS_LENS.kpis
@@ -2135,6 +2303,202 @@ function finopsControlPanel() {
       ${internalSourceLine(meta, false)}
     </section>
   `;
+}
+
+function drilldownStatus(status) {
+  if (status === "attention") return financeSignalState("attention");
+  if (status === "pending") return financeSignalState("pending");
+  return financeSignalState("tracked");
+}
+
+function drilldownKpis(rows) {
+  return `
+    <div class="detail-kpis">
+      ${rows
+        .map(
+          ([label, value, detail]) => `
+            <div class="detail-kpi">
+              <span>${escapeHtml(label)}</span>
+              <strong>${escapeHtml(state.internalMode && state.strictLive ? "Gated" : value)}</strong>
+              <p>${escapeHtml(detail)}</p>
+            </div>
+          `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function drilldownTrail(rows) {
+  return `
+    <div class="detail-trail">
+      ${rows
+        .map(
+          ([label, detail], index) => `
+            <article class="detail-step">
+              <div class="timeline-index">${index + 1}</div>
+              <div>
+                <h3>${escapeHtml(label)}</h3>
+                <p>${escapeHtml(detail)}</p>
+              </div>
+            </article>
+          `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function drilldownActionList(rows) {
+  return `
+    <ul class="budget-action-list">
+      ${rows
+        .map(
+          ([title, detail]) => `
+            <li>
+              <strong>${escapeHtml(title)}</strong>
+              <p>${escapeHtml(detail)}</p>
+            </li>
+          `
+        )
+        .join("")}
+    </ul>
+  `;
+}
+
+function releaseDrilldownPanel() {
+  const meta = panelWidgetMeta("operatorDrilldown");
+  const value = (text) => (state.internalMode && state.strictLive ? "Gated" : text);
+  return `
+    <section class="panel detail-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${escapeHtml(RELEASE_DRILLDOWN.title)}</h2>
+          <p class="panel-kicker">${escapeHtml(RELEASE_DRILLDOWN.summary)}</p>
+        </div>
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          <a class="action-button" href="${escapeHtml(APP_LINKS.codensics)}" target="_blank" rel="noreferrer">Open Codensics</a>
+          <a class="action-button" href="${escapeHtml(APP_LINKS.marauder)}" target="_blank" rel="noreferrer">Proof view</a>
+        </div>
+      </div>
+      ${drilldownKpis(RELEASE_DRILLDOWN.kpis)}
+      <div class="detail-table release-detail-table" role="table" aria-label="Release drilldown">
+        <div class="detail-row detail-head" role="row">
+          <span>Change</span>
+          <span>Owner</span>
+          <span>Accepted</span>
+          <span>Files</span>
+          <span>Proof</span>
+          <span>Next action</span>
+        </div>
+        ${RELEASE_DRILLDOWN.rows
+          .map(
+            (row) => `
+              <div class="detail-row" role="row">
+                <span>
+                  <strong>${escapeHtml(row.change)}</strong>
+                  <small>${escapeHtml(row.title)}</small>
+                  <small>Commit ${escapeHtml(row.commit)}</small>
+                </span>
+                <span>
+                  <strong>${escapeHtml(row.owner)}</strong>
+                  <small>Reviewer ${escapeHtml(row.reviewer)}</small>
+                </span>
+                <span>${escapeHtml(value(row.accepted))}</span>
+                <span>${escapeHtml(row.files)}</span>
+                <span>${drilldownStatus(row.proof)}</span>
+                <span>${escapeHtml(row.action)}</span>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="detail-split">
+        <div>
+          <div class="release-label">Evidence trail</div>
+          ${drilldownTrail(RELEASE_DRILLDOWN.trail)}
+        </div>
+        <div>
+          <div class="release-label">Executive actions</div>
+          ${drilldownActionList(RELEASE_DRILLDOWN.actions)}
+        </div>
+      </div>
+      ${internalSourceLine(meta, false)}
+    </section>
+  `;
+}
+
+function finopsDrilldownPanel() {
+  const meta = panelWidgetMeta("operatorDrilldown");
+  const value = (text) => (state.internalMode && state.strictLive ? "Gated" : text);
+  return `
+    <section class="panel detail-panel finops-detail-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${escapeHtml(FINOPS_DRILLDOWN.title)}</h2>
+          <p class="panel-kicker">${escapeHtml(FINOPS_DRILLDOWN.summary)}</p>
+        </div>
+        <div class="panel-actions">
+          ${sourceTag(meta.status)}
+          <a class="action-button" href="${escapeHtml(APP_LINKS.codensics)}" target="_blank" rel="noreferrer">Usage detail</a>
+          <a class="action-button" href="${escapeHtml(APP_LINKS.insights)}" target="_blank" rel="noreferrer">Identity map</a>
+        </div>
+      </div>
+      ${drilldownKpis(FINOPS_DRILLDOWN.kpis)}
+      <div class="detail-table finops-detail-table" role="table" aria-label="Finance drilldown">
+        <div class="detail-row detail-head" role="row">
+          <span>Cost center</span>
+          <span>Owner</span>
+          <span>Spend</span>
+          <span>Accepted work</span>
+          <span>Coverage</span>
+          <span>Decision</span>
+        </div>
+        ${FINOPS_DRILLDOWN.rows
+          .map(
+            (row) => `
+              <div class="detail-row" role="row">
+                <span>
+                  <strong>${escapeHtml(row.center)}</strong>
+                  <small>${escapeHtml(row.leverage)}</small>
+                </span>
+                <span>${escapeHtml(row.owner)}</span>
+                <span>${escapeHtml(value(row.spend))}</span>
+                <span>${escapeHtml(value(row.accepted))}</span>
+                <span>
+                  <div class="mini-track"><div class="mini-fill" style="--value: ${parseInt(row.coverage, 10) || 0}%"></div></div>
+                  <small>${escapeHtml(value(row.coverage))}</small>
+                </span>
+                <span>
+                  ${drilldownStatus(row.proof)}
+                  <small>${escapeHtml(row.action)}</small>
+                </span>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="detail-split">
+        <div>
+          <div class="release-label">Finance trail</div>
+          ${drilldownTrail(FINOPS_DRILLDOWN.trail)}
+        </div>
+        <div>
+          <div class="release-label">Budget decisions</div>
+          ${drilldownActionList(FINOPS_DRILLDOWN.actions)}
+        </div>
+      </div>
+      ${internalSourceLine(meta, false)}
+    </section>
+  `;
+}
+
+function operatorDrilldownPanel() {
+  const view = activeDetailView();
+  if (view === "cto-release") return releaseDrilldownPanel();
+  if (view === "cfo-spend") return finopsDrilldownPanel();
+  return "";
 }
 
 function regulatedWorkflowPanel() {
@@ -2721,6 +3085,7 @@ function mainColumnPanels() {
   if (persona().id === "cfo") {
     return `
       ${finopsControlPanel()}
+      ${operatorDrilldownPanel()}
       ${sharedPanels}
       ${platform}
     `;
@@ -2729,6 +3094,7 @@ function mainColumnPanels() {
   if (persona().id === "cto") {
     return `
       ${releaseEvidencePanel()}
+      ${operatorDrilldownPanel()}
       ${sharedPanels}
       ${platform}
     `;
@@ -2869,6 +3235,7 @@ function bindEvents() {
   document.querySelectorAll("[data-persona]").forEach((button) => {
     button.addEventListener("click", () => {
       state.personaId = button.dataset.persona;
+      state.detailView = "";
       syncUrl();
       render();
     });
@@ -2881,6 +3248,7 @@ function bindEvents() {
       if (!activePersonas().some((item) => item.id === state.personaId)) {
         state.personaId = activePersonas()[0]?.id || "engineer";
       }
+      state.detailView = "";
       syncUrl();
       render();
     });
@@ -2889,8 +3257,18 @@ function bindEvents() {
   document.querySelectorAll("[data-vertical]").forEach((button) => {
     button.addEventListener("click", () => {
       state.vertical = button.dataset.vertical;
+      state.detailView = "";
       syncUrl();
       render();
+    });
+  });
+
+  document.querySelectorAll("[data-detail]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.detailView = button.dataset.detail;
+      syncUrl();
+      render();
+      document.querySelector(".detail-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
 

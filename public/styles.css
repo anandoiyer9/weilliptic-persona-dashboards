@@ -276,6 +276,8 @@ textarea {
 
 .action-button {
   padding: 0 12px;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .action-button.primary {
@@ -581,6 +583,13 @@ textarea {
   background: var(--surface-muted);
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .release-label {
   color: var(--muted);
   font-size: 11px;
@@ -845,6 +854,14 @@ textarea {
   border-color: color-mix(in srgb, var(--amber) 28%, var(--line));
 }
 
+.detail-panel {
+  border-color: color-mix(in srgb, var(--teal-soft) 22%, var(--line));
+}
+
+.finops-detail-panel {
+  border-color: color-mix(in srgb, var(--amber) 22%, var(--line));
+}
+
 .regulated-panel {
   border-color: color-mix(in srgb, var(--teal-soft) 28%, var(--line));
 }
@@ -977,6 +994,128 @@ textarea {
   margin-top: 8px;
   font-size: 25px;
   line-height: 1;
+}
+
+.detail-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.detail-kpi {
+  min-height: 86px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.detail-kpi span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.detail-kpi strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.detail-kpi p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.detail-table {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.detail-row {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  min-height: 52px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.release-detail-table .detail-row {
+  grid-template-columns: minmax(128px, 1fr) minmax(108px, 0.8fr) minmax(76px, 0.54fr) minmax(120px, 1fr) minmax(72px, 0.55fr) minmax(94px, 0.72fr);
+}
+
+.finops-detail-table .detail-row {
+  grid-template-columns: minmax(132px, 1.05fr) minmax(112px, 0.86fr) minmax(64px, 0.52fr) minmax(96px, 0.76fr) minmax(74px, 0.56fr) minmax(88px, 0.68fr);
+}
+
+.detail-head {
+  min-height: 34px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 780;
+  text-transform: uppercase;
+}
+
+.detail-row span {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.detail-row strong,
+.detail-row small {
+  display: block;
+}
+
+.detail-row small {
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.detail-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.detail-trail {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.detail-step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 68px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.detail-step h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.detail-step p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 .allocation-table {
@@ -1282,6 +1421,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1396,7 +1536,8 @@ textarea {
 
   .release-flow,
   .finops-kpis,
-  .regulated-kpis {
+  .regulated-kpis,
+  .detail-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1406,6 +1547,10 @@ textarea {
 
   .proof-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail-split {
+    grid-template-columns: 1fr;
   }
 
   .dashboard-grid {
@@ -1446,6 +1591,7 @@ textarea {
   .spine,
   .release-row,
   .allocation-row,
+  .detail-row,
   .proof-rail {
     grid-template-columns: 1fr;
   }
@@ -1453,6 +1599,10 @@ textarea {
   .release-hero,
   .regulated-hero {
     grid-template-columns: 1fr;
+  }
+
+  .hero-actions {
+    justify-content: flex-start;
   }
 }
 
@@ -1479,8 +1629,10 @@ textarea {
   .release-flow,
   .finops-kpis,
   .regulated-kpis,
+  .detail-kpis,
   .timeline-step,
-  .decision-card {
+  .decision-card,
+  .detail-step {
     grid-template-columns: 1fr;
   }
 
