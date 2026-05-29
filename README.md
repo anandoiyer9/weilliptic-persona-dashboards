@@ -14,11 +14,28 @@ Then open:
 http://localhost:4174
 ```
 
+## Demo Routes
+
+Customer-facing routes:
+
+- Base persona demo: `http://localhost:4174/`
+- Regulated horizontal demo: `http://localhost:4174/?mode=regulated`
+- Insurance claims demo: `http://localhost:4174/?mode=regulated&vertical=insurance`
+- Accounting and audit demo: `http://localhost:4174/?mode=regulated&vertical=accounting`
+- Legal services demo: `http://localhost:4174/?mode=regulated&vertical=legal`
+- Healthcare demo: `http://localhost:4174/?mode=regulated&vertical=healthcare`
+
+Internal source-truth mode:
+
+- Add `internal=1` to any route, for example `http://localhost:4174/?internal=1&mode=regulated&vertical=insurance`.
+
 ## What It Does
 
 - Provides seven dashboard modes: Engineer, Director, VP/CTO, Chief AI Officer, CIO, CISO, and CFO.
+- Provides regulated demo personas: Reviewer, Business Owner, Compliance, Legal, Insurer, and CISO.
 - Defaults to a customer-facing dashboard surface with internal source/provenance scaffolding hidden.
 - Supports an internal engineering view at `http://localhost:4174/?internal=1` with source labels, the source matrix, and demo ladder visible.
+- Supports shareable demo profiles through `mode=regulated` and `vertical=insurance|accounting|legal|healthcare`.
 - Calls the local Sentinel API at `https://sentinel-local.unweil.me/rest`.
 - Discovers local applet addresses through the installed Marauder, Codensics, Pensieve, and Icarus apps.
 - Sanitizes contract data before sending it to the browser.
