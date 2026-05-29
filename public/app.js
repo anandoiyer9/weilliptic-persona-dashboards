@@ -488,6 +488,12 @@ const PANEL_WIDGET_SOURCES = {
     source: "salesDeckSeed",
     status: "seeded",
     evidence: "Seeded release dossier over live platform proof paths; not live release telemetry yet."
+  },
+  finopsControl: {
+    label: "AI Investment Control",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Seeded finance allocation view until billing, token, and accepted-work joins are live."
   }
 };
 
@@ -664,6 +670,37 @@ const RELEASE_EVIDENCE = {
   owner: "Team A",
   summary:
     "Board-ready proof story for one release: AI-assisted code, human acceptance, commit linkage, receipt coverage, and remaining risk.",
+  confidence: {
+    score: 92,
+    label: "Executive assurance",
+    detail: "Ready for release review with two tracked evidence gaps and receipt verification queued."
+  },
+  decisions: [
+    {
+      label: "Ship posture",
+      value: "Ready with monitors",
+      detail: "Receipt coverage clears the release threshold; regulated export sanitizer remains in review.",
+      state: "tracked"
+    },
+    {
+      label: "AI impact",
+      value: "+18% delivery lift",
+      detail: "AI-assisted PRs closed 1.4 days faster than the non-assisted cohort for this release.",
+      state: "tracked"
+    },
+    {
+      label: "Proof gap",
+      value: "2 owner actions",
+      detail: "One wallet session and one receipt row must be resolved before the audit package is complete.",
+      state: "attention"
+    }
+  ],
+  flow: [
+    ["AI work detected", "43 PRs", "Assistant and agent activity tied to accepted work"],
+    ["Human accepted", "312 edits", "Reviewer and repo ownership attached"],
+    ["Merged to release", "4 commits", "Commit lineage ready for release notes"],
+    ["Proof prepared", "92%", "Receipt path available for board and audit review"]
+  ],
   kpis: [
     ["AI-authored lines", "31%", "SEEDED"],
     ["Receipt coverage", "92%", "SEEDED"],
@@ -748,6 +785,67 @@ const RELEASE_EVIDENCE = {
       detail: "Export is generated from the seeded release dossier plus live platform context.",
       customerDetail: "Executive-ready summaries package provenance, coverage, and risk."
     }
+  ]
+};
+
+const FINOPS_LENS = {
+  title: "AI Investment Control",
+  summary:
+    "Connect AI spend to accepted engineering work, owner coverage, and proof readiness before budgets are renewed.",
+  kpis: [
+    ["Allocated spend", "$54.8K", "76% mapped"],
+    ["Accepted work cost", "$231/PR", "Team A benchmark"],
+    ["Optimization pool", "$14.6K", "Low-output usage"],
+    ["Unowned usage", "$3.1K", "Needs wallet mapping"]
+  ],
+  allocationRows: [
+    {
+      team: "Team A / payments",
+      spend: "$8.4K",
+      accepted: "43 PRs",
+      unit: "$195/PR",
+      coverage: "92%",
+      note: "Scale candidate",
+      state: "tracked"
+    },
+    {
+      team: "Team B / growth",
+      spend: "$11.8K",
+      accepted: "18 PRs",
+      unit: "$656/PR",
+      coverage: "61%",
+      note: "Optimization review",
+      state: "attention"
+    },
+    {
+      team: "Platform",
+      spend: "$15.2K",
+      accepted: "71 PRs",
+      unit: "$214/PR",
+      coverage: "88%",
+      note: "Healthy leverage",
+      state: "tracked"
+    },
+    {
+      team: "Unmapped wallets",
+      spend: "$3.1K",
+      accepted: "Pending",
+      unit: "Unknown",
+      coverage: "24%",
+      note: "Owner required",
+      state: "pending"
+    }
+  ],
+  toolRows: [
+    ["Cursor", "$21.4K", "48 active engineers", "156 accepted edits"],
+    ["Claude Code", "$18.7K", "36 active engineers", "121 accepted edits"],
+    ["Copilot", "$14.3K", "52 active engineers", "97 accepted edits"],
+    ["Codex", "$9.6K", "18 active engineers", "64 accepted edits"]
+  ],
+  actions: [
+    ["Renew with guardrails", "Fund Team A and Platform expansion; attach renewal to accepted-work reporting."],
+    ["Reduce waste", "Move Team B into enablement review before increasing seats or token allocation."],
+    ["Close ownership gaps", "Require wallet-to-cost-center mapping before month-end chargeback close."]
   ]
 };
 
@@ -889,10 +987,21 @@ function internalSourceLine(meta, withLink = true) {
 
 function customerProofState(status) {
   if (state.internalMode) return sourceTag(status);
-  if (status === "gated") return `<span class="product-state attention">Authorization required</span>`;
-  if (status === "real-empty") return `<span class="product-state pending">Evidence pending</span>`;
-  if (status === "roadmap") return `<span class="product-state pending">Planned control</span>`;
-  return `<span class="product-state">Evidence tracked</span>`;
+  if (status === "gated") return `<span class="product-state attention">Auth required</span>`;
+  if (status === "real-empty") return `<span class="product-state pending">Pending</span>`;
+  if (status === "roadmap") return `<span class="product-state pending">Planned</span>`;
+  return `<span class="product-state">Tracked</span>`;
+}
+
+function financeSignalState(status) {
+  if (state.internalMode) {
+    if (status === "attention") return sourceTag("gated");
+    if (status === "pending") return sourceTag("real-empty");
+    return sourceTag("seeded");
+  }
+  if (status === "attention") return `<span class="product-state attention">Review</span>`;
+  if (status === "pending") return `<span class="product-state pending">Owner</span>`;
+  return `<span class="product-state">On track</span>`;
 }
 
 function maturitySource() {
@@ -986,6 +1095,10 @@ ${RELEASE_EVIDENCE.summary}
 
 ${RELEASE_EVIDENCE.kpis.map(([label, value]) => `- ${label}: ${value}`).join("\n")}
 
+## Executive Decision Path
+
+${RELEASE_EVIDENCE.decisions.map((item) => `- ${item.label}: ${item.value} - ${item.detail}`).join("\n")}
+
 ## PR Evidence
 
 | PR | Change | Owner | AI lines | Accepted edits | Commit | Evidence note |
@@ -1010,6 +1123,10 @@ Generated: ${new Date().toISOString()}
 ## Board KPIs
 
 ${RELEASE_EVIDENCE.kpis.map(([label, value, status]) => `- ${label}: ${value} (${status})`).join("\n")}
+
+## Executive Decision Path
+
+${RELEASE_EVIDENCE.decisions.map((item) => `- ${item.label}: ${item.value} (${item.state}) - ${item.detail}`).join("\n")}
 
 ## PR Evidence
 
@@ -1128,6 +1245,44 @@ function releaseEvidencePanel() {
         </div>
         <button class="action-button primary" data-action="export-board">Export summary</button>
       </div>
+      <div class="release-command">
+        <div class="confidence-card">
+          <div class="release-label">${escapeHtml(RELEASE_EVIDENCE.confidence.label)}</div>
+          <div class="confidence-score">
+            <strong>${escapeHtml(state.strictLive ? "Gated" : RELEASE_EVIDENCE.confidence.score)}</strong>
+            ${state.strictLive ? "" : "<span>/100</span>"}
+          </div>
+          <p>${escapeHtml(RELEASE_EVIDENCE.confidence.detail)}</p>
+        </div>
+        <div class="decision-stack">
+          ${RELEASE_EVIDENCE.decisions
+            .map(
+              (item) => `
+                <div class="decision-card">
+                  <div>
+                    <span>${escapeHtml(item.label)}</span>
+                    <strong>${escapeHtml(state.strictLive ? "Gated" : item.value)}</strong>
+                  </div>
+                  <p>${escapeHtml(item.detail)}</p>
+                </div>
+              `
+            )
+            .join("")}
+        </div>
+      </div>
+      <div class="release-flow">
+        ${RELEASE_EVIDENCE.flow
+          .map(
+            ([label, value, detail]) => `
+              <div class="flow-step">
+                <span>${escapeHtml(label)}</span>
+                <strong>${escapeHtml(state.strictLive ? "Gated" : value)}</strong>
+                <p>${escapeHtml(detail)}</p>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
       <div class="release-kpis">
         ${RELEASE_EVIDENCE.kpis
           .map(
@@ -1190,6 +1345,101 @@ function releaseEvidencePanel() {
         ${escapeHtml(state.internalMode ? "Live POC context" : "Operational context")}: ${number(total.pods || 0)} pods, ${number(total.nodes || 0)} nodes, ${number(total.contracts || 0)} contracts${state.internalMode ? `, ${number(total.transactions || 0)} transactions` : ""}.
       </div>
       ${internalSourceLine({ ...meta, source: sourceDefinition("sentinelTransactions") })}
+    </section>
+  `;
+}
+
+function finopsControlPanel() {
+  if (persona().id !== "cfo") return "";
+
+  const meta = panelWidgetMeta("finopsControl");
+  const value = (text) => (state.internalMode && state.strictLive ? "Gated" : text);
+  return `
+    <section class="panel finops-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${escapeHtml(FINOPS_LENS.title)}</h2>
+          <p class="panel-kicker">${escapeHtml(FINOPS_LENS.summary)}</p>
+        </div>
+        ${sourceTag(meta.status)}
+      </div>
+      <div class="finops-kpis">
+        ${FINOPS_LENS.kpis
+          .map(
+            ([label, amount, detail]) => `
+              <div class="finops-kpi">
+                <span>${escapeHtml(label)}</span>
+                <strong>${escapeHtml(value(amount))}</strong>
+                <p>${escapeHtml(detail)}</p>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="allocation-table" role="table" aria-label="AI spend allocation">
+        <div class="allocation-row allocation-head" role="row">
+          <span>Cost center</span>
+          <span>Spend</span>
+          <span>Accepted</span>
+          <span>Unit cost</span>
+          <span>Coverage</span>
+          <span>Signal</span>
+        </div>
+        ${FINOPS_LENS.allocationRows
+          .map(
+            (row) => `
+              <div class="allocation-row" role="row">
+                <span>
+                  <strong>${escapeHtml(row.team)}</strong>
+                  <small>${escapeHtml(row.note)}</small>
+                </span>
+                <span>${escapeHtml(value(row.spend))}</span>
+                <span>${escapeHtml(value(row.accepted))}</span>
+                <span>${escapeHtml(value(row.unit))}</span>
+                <span>
+                  <div class="mini-track"><div class="mini-fill" style="--value: ${parseInt(row.coverage, 10) || 0}%"></div></div>
+                  <small>${escapeHtml(value(row.coverage))}</small>
+                </span>
+                <span>${financeSignalState(row.state)}</span>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="finops-lower">
+        <div>
+          <div class="release-label">Tool economics</div>
+          <ul class="tool-list">
+            ${FINOPS_LENS.toolRows
+              .map(
+                ([tool, spend, users, accepted]) => `
+                  <li>
+                    <span>${escapeHtml(tool)}</span>
+                    <strong>${escapeHtml(value(spend))}</strong>
+                    <small>${escapeHtml(users)} · ${escapeHtml(accepted)}</small>
+                  </li>
+                `
+              )
+              .join("")}
+          </ul>
+        </div>
+        <div>
+          <div class="release-label">Budget actions</div>
+          <ul class="budget-action-list">
+            ${FINOPS_LENS.actions
+              .map(
+                ([title, detail]) => `
+                  <li>
+                    <strong>${escapeHtml(title)}</strong>
+                    <p>${escapeHtml(detail)}</p>
+                  </li>
+                `
+              )
+              .join("")}
+          </ul>
+        </div>
+      </div>
+      ${internalSourceLine(meta, false)}
     </section>
   `;
 }
@@ -1373,6 +1623,14 @@ function sourcePanel() {
       label,
       meta: metricWidgetMeta(kind)
     })),
+    ...(persona().id === "cfo"
+      ? [
+          {
+            label: "AI Investment Control",
+            meta: panelWidgetMeta("finopsControl")
+          }
+        ]
+      : []),
     ...panelKeys.map((key) => {
       const meta = panelWidgetMeta(key);
       return { label: meta.label, meta };
@@ -1744,6 +2002,7 @@ function render() {
           <div>
             ${topologyPanel()}
             ${releaseEvidencePanel()}
+            ${finopsControlPanel()}
             ${scenarioPanel()}
             ${evidenceSpinePanel()}
             ${insightPanel()}

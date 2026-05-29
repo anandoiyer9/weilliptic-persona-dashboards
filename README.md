@@ -27,6 +27,7 @@ http://localhost:4174
 - Adds sales-motion and maturity labels derived from the internal sales decks; see `docs/progressive-demo-ladder.md`.
 - Adds a widget-level source matrix with `LIVE`, `REAL_EMPTY`, `GATED`, `SEEDED`, and `ROADMAP` labeling; see `docs/widget-source-matrix.md`.
 - Adds a coherent staged scenario across personas, using one seeded evidence graph instead of disconnected mock dashboards; see `docs/staged-demo-scenario.md`.
+- Adds a compact competitor-pattern matrix and applies the strongest patterns to the VP/CTO release dossier and CFO investment-control lens; see `docs/competitive-pattern-matrix.md`.
 
 ## Local API Inputs
 

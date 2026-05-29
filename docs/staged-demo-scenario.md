@@ -41,6 +41,21 @@ The VP / CTO lens now has the highest-polish staged surface: a release evidence 
 | Wallet/session-dependent proof detail | GATED until applet auth is wired |
 | Board summary export | SEEDED export generated from the staged release dossier plus live platform context |
 
+The current version adds an executive proof cockpit: assurance score, ship posture, AI impact, owner actions, and a trace-like flow from AI work detected to accepted edits, merged commits, and proof preparation.
+
+## CFO Investment Control
+
+The CFO lens now has a dedicated investment-control surface inspired by engineering intelligence and FinOps dashboards.
+
+| Surface | Truth label |
+| --- | --- |
+| Allocated spend, accepted-work unit cost, optimization pool, unmapped usage | SEEDED |
+| Team/tool allocation rows and budget actions | SEEDED |
+| Platform context: pods, nodes, contracts | LIVE |
+| Billing, token, wallet, and accepted-work joins | GATED until applet auth and off-chain business stores are wired |
+
+The customer-facing surface avoids source-truth labels and presents the view as an operating dashboard. The internal `?internal=1` mode keeps the seeded/gated status visible for engineering follow-up.
+
 ## Demo Rule
 
 The staged layer can be visually strong, but it must keep the same truth labels:
