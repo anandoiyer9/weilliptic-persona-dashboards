@@ -1,0 +1,34 @@
+# Weilliptic Persona Dashboards
+
+This is a local prototype for persona-specific Weilliptic dashboards. It serves a static frontend and a tiny Node API adapter that tries to read from the local Weilliptic POC.
+
+## Run
+
+```sh
+node server.mjs
+```
+
+Then open:
+
+```text
+http://localhost:4174
+```
+
+## What It Does
+
+- Provides seven dashboard modes: Engineer, Director, VP/CTO, Chief AI Officer, CIO, CISO, and CFO.
+- Calls the local Sentinel API at `https://sentinel-local.unweil.me/rest`.
+- Discovers local applet addresses through the installed Marauder, Codensics, Pensieve, and Icarus apps.
+- Sanitizes contract data before sending it to the browser.
+- Falls back to design data if some local Weilliptic services are not reachable.
+- Stores advisory notes in browser `localStorage` and exports them as JSON.
+
+## Local API Inputs
+
+The server currently uses these Weilliptic request types:
+
+- `GetPodInfo`
+- `GetCountAndSmartContracts`
+- `ListTransactions`
+
+The next useful integration layer is wallet-authenticated applet calls for Codensics, Pensieve, Auditor, and billing/token methods.
