@@ -218,6 +218,195 @@ const PERSONAS = [
   }
 ];
 
+const REGULATED_PERSONAS = [
+  {
+    id: "reviewer",
+    name: "Reviewer",
+    role: "Human reviewer",
+    title: "Reviewer Workbench",
+    outcome: "A queue of AI-prepared regulated work that needs source review, edits, approvals, and receipt-backed signoff.",
+    accent: "#018786",
+    wedge: "Regulated-Agent",
+    buyer: "Operator / reviewer",
+    maturity: "Seeded replay",
+    route: "Start with the human-in-the-loop reviewer and make every acceptance provable.",
+    pilot: "One regulated workflow, one reviewer queue, one exported evidence package.",
+    metrics: [
+      ["Review queue", "runs", "Agent-prepared work waiting for human review"],
+      ["Evidence ready", "receipts", "Work items with attached proof packages"],
+      ["Open exceptions", "exceptions", "Items blocked by policy, source, or ownership gaps"],
+      ["Proof coverage", "coverage", "Share of reviewed work with complete evidence"]
+    ],
+    insights: [
+      ["Review focus", "Prioritize work by materiality, client impact, policy state, and missing evidence."],
+      ["Source-linked facts", "Every recommended conclusion points back to the documents, systems, and reviewer action that support it."],
+      ["Human judgment", "Reviewer edits, overrides, approvals, and rejections become first-class evidence."],
+      ["Exportable proof", "The evidence package can be shared with audit, risk, legal, customer, or insurer audiences."]
+    ],
+    decisions: [
+      ["What needs review first?", "Rank work by exposure, materiality, deadline, and proof gaps."],
+      ["Can I approve this?", "Show source evidence, policy checks, model/tool context, and receipt state."],
+      ["What changed after AI?", "Separate agent output from human edits and final accepted work."]
+    ],
+    chart: ["Review", "Sources", "Policy", "Receipts", "Export"]
+  },
+  {
+    id: "business-owner",
+    name: "Business Owner",
+    role: "Workflow owner",
+    title: "Regulated Operations",
+    outcome: "An operating view of regulated AI workflows, reviewer throughput, exception backlog, and customer-impacting risk.",
+    accent: "#86c6c5",
+    wedge: "Audit Evidence",
+    buyer: "Practice / process owner",
+    maturity: "Seeded replay",
+    route: "Convert proof into operational confidence for one regulated business process.",
+    pilot: "One process, one team, one workflow replay, one evidence package.",
+    metrics: [
+      ["Reviewed work", "receipts", "Decisions or artifacts completed with human review"],
+      ["Reviewers mapped", "members", "People and teams attached to regulated workflow actions"],
+      ["Open risk", "exceptions", "Material exceptions requiring business owner attention"],
+      ["Throughput", "runs", "AI-assisted workflow activity in the selected window"]
+    ],
+    insights: [
+      ["Operational control", "Track where AI work is creating capacity and where review friction remains."],
+      ["Material exceptions", "Promote only the items that affect customer, client, regulatory, or financial exposure."],
+      ["Capacity proof", "Show throughput gains alongside proof coverage and reviewer acceptance."],
+      ["Workflow maturity", "Separate what is ready to scale from what still requires instrumentation."]
+    ],
+    decisions: [
+      ["Can this workflow scale?", "Compare volume, exception rate, proof coverage, and reviewer load."],
+      ["Where is risk concentrated?", "Rank clients, cases, matters, or accounts by material evidence gaps."],
+      ["What should be automated next?", "Use proof coverage and exception patterns to choose the next process."]
+    ],
+    chart: ["Volume", "Review", "Risk", "Capacity", "Proof"]
+  },
+  {
+    id: "compliance",
+    name: "Compliance",
+    role: "Compliance officer",
+    title: "Control Assurance",
+    outcome: "A control view of policies, approvals, exceptions, evidence completeness, and regulated AI workflow readiness.",
+    accent: "#439d62",
+    wedge: "Audit Evidence",
+    buyer: "Compliance / model risk",
+    maturity: "Seeded replay",
+    route: "Make policy enforcement visible without forcing reviewers into raw logs.",
+    pilot: "One policy pack tied to a replayable regulated workflow.",
+    metrics: [
+      ["Policy checks", "policies", "Controls evaluated for the selected workflow"],
+      ["Evidence packages", "receipts", "Export-ready packages with review history"],
+      ["Exceptions", "exceptions", "Policy, approval, or source-evidence gaps"],
+      ["Coverage", "coverage", "Workflow activity covered by evidence controls"]
+    ],
+    insights: [
+      ["Policy context", "Show which controls fired, which were satisfied, and which need exception handling."],
+      ["Approval paths", "Tie each regulated action to the required approver and actual reviewer."],
+      ["Evidence quality", "Identify missing source documents, stale data, unsupported claims, or incomplete receipts."],
+      ["Exam readiness", "Package regulator-ready proof from the same evidence spine used by operators."]
+    ],
+    decisions: [
+      ["Which control failed?", "Trace each exception to the policy, source, reviewer, and evidence object."],
+      ["Can this pass review?", "Show proof completeness before work leaves the regulated workflow."],
+      ["What must change?", "Turn recurring exceptions into policy or instrumentation backlog."]
+    ],
+    chart: ["Policies", "Approvals", "Evidence", "Exceptions", "Audit"]
+  },
+  {
+    id: "legal",
+    name: "Legal",
+    role: "Counsel / risk",
+    title: "Liability Review",
+    outcome: "A defensibility view of AI-assisted regulated work, responsibility, evidence packages, and exposure pathways.",
+    accent: "#8b9cb6",
+    wedge: "Regulated-Agent",
+    buyer: "Legal / risk partner",
+    maturity: "Roadmap vision",
+    route: "Use one replay to establish responsibility before discussing broader agent liability.",
+    pilot: "One disputed decision package with source facts, approvals, and receipt proof.",
+    metrics: [
+      ["Evidence files", "receipts", "Packages available for legal or dispute review"],
+      ["Liability gaps", "exceptions", "Missing approvals, unsupported facts, or policy exceptions"],
+      ["Reviewed actions", "runs", "Regulated AI actions with human decision history"],
+      ["Coverage", "coverage", "Work covered by defensible evidence controls"]
+    ],
+    insights: [
+      ["Responsibility map", "Separate agent action, tool execution, reviewer judgment, and final business decision."],
+      ["Defensible facts", "Show what the agent relied on and whether the source can be produced."],
+      ["Privilege and boundary", "Track what data, matter, client, or patient boundary applied to the workflow."],
+      ["Dispute package", "Export a human-readable package without exposing unnecessary internal scaffolding."]
+    ],
+    decisions: [
+      ["Who is responsible?", "Map final action to agent, reviewer, approver, and business owner."],
+      ["Can we defend this?", "Check source facts, policy gates, review history, and receipt proof."],
+      ["What is exposed?", "Rank gaps by customer, regulatory, contractual, and litigation exposure."]
+    ],
+    chart: ["Facts", "Review", "Policy", "Receipt", "Exposure"]
+  },
+  {
+    id: "insurer",
+    name: "Insurer",
+    role: "Underwriting / assurance",
+    title: "Insurability Review",
+    outcome: "A risk-capital view of agent reliability, human controls, evidence coverage, incidents, and guarantee readiness.",
+    accent: "#efc45e",
+    wedge: "Regulated-Agent",
+    buyer: "Insurer / certification partner",
+    maturity: "Roadmap vision",
+    route: "Make autonomous-agent risk measurable enough for certification or insurance discussion.",
+    pilot: "One insurability package over a regulated agent workflow.",
+    metrics: [
+      ["Certified flows", "receipts", "Workflows with export-ready proof packages"],
+      ["Open controls", "exceptions", "Controls blocking certification or guarantee readiness"],
+      ["Agent actions", "runs", "Instrumented AI or agentic workflow activity"],
+      ["Proof coverage", "coverage", "Evidence completeness for underwriting review"]
+    ],
+    insights: [
+      ["Risk score inputs", "Use evidence completeness, control coverage, incident history, and autonomy level."],
+      ["Failure modes", "Show tested failure paths and which controls prevent or detect them."],
+      ["Guarantee readiness", "Separate workflows ready for assurance from those requiring stronger review gates."],
+      ["Claims defensibility", "Connect incidents and disputes back to the replayable evidence package."]
+    ],
+    decisions: [
+      ["Can this be underwritten?", "Score the workflow using controls, coverage, incidents, and proof quality."],
+      ["What exclusions remain?", "Identify autonomous actions or missing controls outside the assurance envelope."],
+      ["What lowers risk?", "Recommend instrumentation, approval gates, or evidence exports that improve insurability."]
+    ],
+    chart: ["Controls", "Incidents", "Coverage", "Autonomy", "Package"]
+  },
+  {
+    id: "ciso",
+    name: "CISO",
+    role: "Security and risk",
+    title: "Security Assurance",
+    outcome: "Security-centered visibility into regulated AI workflows, identity boundaries, tool permissions, and proof integrity.",
+    accent: "#f94948",
+    wedge: "Control Plane",
+    buyer: "CISO",
+    maturity: "Seeded replay",
+    route: "Use one regulated workflow replay to prove visibility across data, identity, and agent action.",
+    pilot: "One sensitive workflow with identity, action, policy, and proof replay.",
+    metrics: [
+      ["Receipts", "receipts", "Security-relevant proof packages captured by workflow"],
+      ["Risk items", "exceptions", "Validation, permission, or provenance issues"],
+      ["Protected apps", "applets", "Security-relevant applets and contracts under watch"],
+      ["Policy coverage", "coverage", "Policy enforcement and validation coverage"]
+    ],
+    insights: [
+      ["Boundary control", "Show which data, systems, tools, and identities were touched by the workflow."],
+      ["Permission visibility", "Make agent and reviewer authorization visible in the evidence trail."],
+      ["Receipt validation", "Verify that regulated workflow evidence has tamper-evident proof attached."],
+      ["Incident context", "Replay sensitive actions before they become audit, legal, or customer issues."]
+    ],
+    decisions: [
+      ["What is not verifiable?", "Find workflow actions lacking receipts, owners, or approval history."],
+      ["What crossed a boundary?", "Track sensitive data, tool use, and identity context."],
+      ["Can we prove control?", "Map policy claims to receipts and workflow evidence."]
+    ],
+    chart: ["Identity", "Data", "Tools", "Policy", "Proof"]
+  }
+];
+
 const DEMO_MODES = {
   generic: {
     id: "generic",
@@ -299,9 +488,10 @@ const INITIAL_VERTICAL =
   INITIAL_MODE === "regulated" && VERTICAL_PROFILES[params.get("vertical")]
     ? params.get("vertical")
     : "none";
+const INITIAL_PERSONA_ID = INITIAL_MODE === "regulated" ? "reviewer" : "engineer";
 
 const state = {
-  personaId: "engineer",
+  personaId: INITIAL_PERSONA_ID,
   range: "30d",
   mode: INITIAL_MODE,
   vertical: INITIAL_VERTICAL,
@@ -554,6 +744,18 @@ const PANEL_WIDGET_SOURCES = {
     source: "salesDeckSeed",
     status: "seeded",
     evidence: "Seeded finance allocation view until billing, token, and accepted-work joins are live."
+  },
+  regulatedWorkflow: {
+    label: "Regulated Workflow Replay",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Seeded regulated workflow over the same evidence spine; vertical payloads become live with agent instrumentation."
+  },
+  evidencePackage: {
+    label: "Evidence Package",
+    source: "salesDeckSeed",
+    status: "seeded",
+    evidence: "Exportable package is staged until source documents, reviewer records, and receipt payloads are queryable."
   }
 };
 
@@ -909,6 +1111,132 @@ const FINOPS_LENS = {
   ]
 };
 
+const REGULATED_WORKFLOW = {
+  title: "Regulated Workflow Replay",
+  process: "AI-assisted decision evidence",
+  summary:
+    "A replayable path from source materials through AI work, policy gates, human approval, receipt, and exported evidence package.",
+  kpis: [
+    ["Human-reviewed work", "146", "Accepted or edited by a reviewer"],
+    ["Evidence coverage", "91%", "Source, action, review, and proof attached"],
+    ["Open control gaps", "7", "Policy, source, or approval exceptions"],
+    ["Packages exported", "23", "Shared with audit, legal, risk, or customer teams"]
+  ],
+  timeline: [
+    ["Source package", "Documents, systems, or records ingested and hashed before agent work begins.", "tracked"],
+    ["AI work", "Agent or assistant drafts the regulated recommendation, artifact, or decision support.", "tracked"],
+    ["Policy gates", "Materiality, data boundary, approval, and permitted-action controls are evaluated.", "attention"],
+    ["Human review", "Reviewer edits, accepts, rejects, or escalates the AI-prepared output.", "tracked"],
+    ["Receipt", "A tamper-evident proof object links source, action, reviewer, and final artifact.", "pending"],
+    ["Evidence export", "A role-specific package is produced for audit, risk, legal, customer, or insurer review.", "tracked"]
+  ],
+  controls: [
+    ["Autonomy level", "Agent can draft and recommend; final regulated action requires human approval."],
+    ["Source-linked facts", "Every conclusion must retain source references, freshness, and reviewer-visible support."],
+    ["Boundary checks", "Client, patient, matter, account, or claim boundary violations are blocked or escalated."],
+    ["Materiality gate", "High-impact decisions require elevated approval and evidence completeness."]
+  ],
+  packages: [
+    ["Operator package", "Source facts, AI output, reviewer edits, final approval, and next action."],
+    ["Compliance package", "Policy state, exceptions, approvals, evidence completeness, and audit notes."],
+    ["Legal package", "Responsibility map, source facts, final artifact, receipt, and dispute posture."],
+    ["Insurer package", "Autonomy level, controls, incidents, evidence quality, and underwriting notes."]
+  ]
+};
+
+const REGULATED_PERSONA_SCENARIOS = {
+  reviewer: {
+    title: "Reviewer queue with evidence-backed AI work",
+    summary:
+      "Turn agent-prepared work into source-linked, human-accepted, receipt-backed output before it leaves the workflow.",
+    kpis: [
+      ["Ready for review", "18"],
+      ["Escalations", "4"],
+      ["Proof complete", "91%"]
+    ],
+    trail: [
+      ["Source pack", "Seeded until vertical source documents are instrumented."],
+      ["Reviewer edit", "Seeded human action tied to the same evidence spine."],
+      ["Receipt", "Real proof path exists; local ListTransactions currently has zero rows."]
+    ]
+  },
+  "business-owner": {
+    title: "Regulated workflow operating loop",
+    summary:
+      "Track capacity gain, exception backlog, reviewer load, and evidence readiness for one governed workflow.",
+    kpis: [
+      ["Reviewed work", "146"],
+      ["Open risk", "7"],
+      ["Capacity gain", "22%"]
+    ],
+    trail: [
+      ["Workflow volume", "Seeded until production agent telemetry is instrumented."],
+      ["Exception routing", "Seeded queue ranks control gaps by business impact."],
+      ["Evidence package", "Export path staged over live platform context."]
+    ]
+  },
+  compliance: {
+    title: "Control evidence package",
+    summary:
+      "Show policy state, approvals, exceptions, and proof completeness for regulated AI-assisted work.",
+    kpis: [
+      ["Controls checked", "34"],
+      ["Exceptions", "7"],
+      ["Evidence packages", "23"]
+    ],
+    trail: [
+      ["Policy state", "Roadmap until policy-engine history is exposed by product APIs."],
+      ["Approval path", "Seeded reviewer and approver chain."],
+      ["Exam package", "Seeded export built from the horizontal evidence model."]
+    ]
+  },
+  legal: {
+    title: "Liability and defensibility review",
+    summary:
+      "Separate agent action, human judgment, final decision, and evidence sufficiency for one disputed workflow.",
+    kpis: [
+      ["Responsibility map", "Ready"],
+      ["Evidence gaps", "3"],
+      ["Dispute package", "Draft"]
+    ],
+    trail: [
+      ["Agent action", "Seeded until instrumented agent events exist."],
+      ["Human acceptance", "Seeded reviewer approval and edit history."],
+      ["Legal package", "Seeded defensibility export for review."]
+    ]
+  },
+  insurer: {
+    title: "Insurability evidence review",
+    summary:
+      "Evaluate whether a regulated AI workflow has enough controls, coverage, and evidence to support certification or insurance.",
+    kpis: [
+      ["Coverage", "91%"],
+      ["Open controls", "7"],
+      ["Assurance tier", "Provisional"]
+    ],
+    trail: [
+      ["Control score", "Seeded until risk scoring model is defined."],
+      ["Incident history", "Seeded for demo; product needs real incident joins."],
+      ["Underwriting package", "Roadmap package built on receipt-backed evidence."]
+    ]
+  },
+  ciso: {
+    title: "Sensitive regulated workflow replay",
+    summary:
+      "Replay one high-impact workflow across identity, tool use, policy checks, human review, and receipt proof.",
+    kpis: [
+      ["Sensitive actions", "12"],
+      ["Boundary gaps", "2"],
+      ["Proof coverage", "91%"]
+    ],
+    trail: [
+      ["Identity", "Wallet-to-human mapping remains gated."],
+      ["Tool use", "Seeded until agent/MCP run history is queryable."],
+      ["Receipt", "ListTransactions is queryable and currently empty."]
+    ]
+  }
+};
+
 function app() {
   return document.querySelector("#app");
 }
@@ -926,7 +1254,7 @@ function activeVertical() {
 }
 
 function activePersonas() {
-  return PERSONAS;
+  return state.mode === "regulated" ? REGULATED_PERSONAS : PERSONAS;
 }
 
 function customerWorkspaceLabel() {
@@ -1155,6 +1483,9 @@ function sourceLink(meta, label = "Open") {
 }
 
 function scenario() {
+  if (state.mode === "regulated") {
+    return REGULATED_PERSONA_SCENARIOS[persona().id] || REGULATED_PERSONA_SCENARIOS.reviewer;
+  }
   return STAGED_SCENARIO.personas[persona().id] || STAGED_SCENARIO.personas.engineer;
 }
 
@@ -1238,6 +1569,51 @@ function exportBoardSummary() {
   const link = document.createElement("a");
   link.href = url;
   link.download = `weilliptic-release-${RELEASE_EVIDENCE.release}-board-summary.md`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function evidencePackageMarkdown() {
+  const scenarioItem = scenario();
+  return `# Weilliptic Regulated AI Evidence Package
+
+Mode: ${activeMode().label}
+Vertical: ${activeVertical().label}
+Persona: ${persona().name}
+Generated: ${new Date().toISOString()}
+
+## Workflow
+
+${REGULATED_WORKFLOW.summary}
+
+## Scenario
+
+${scenarioItem.title}
+
+${scenarioItem.summary}
+
+## Package Contents
+
+${REGULATED_WORKFLOW.packages.map(([title, detail]) => `- ${title}: ${detail}`).join("\n")}
+
+## Control Gates
+
+${REGULATED_WORKFLOW.controls.map(([title, detail]) => `- ${title}: ${detail}`).join("\n")}
+
+## Source Truth
+
+- This regulated workflow package is SEEDED for demo.
+- Live platform context still comes from the local POC where available.
+- Receipt transaction rows are ${statusLabel(transactionWidgetStatus())} in this local install.
+`;
+}
+
+function exportEvidencePackage() {
+  const blob = new Blob([evidencePackageMarkdown()], { type: "text/markdown" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `weilliptic-${state.vertical || "regulated"}-evidence-package.md`;
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -1540,6 +1916,95 @@ function finopsControlPanel() {
   `;
 }
 
+function regulatedWorkflowPanel() {
+  if (state.mode !== "regulated") return "";
+
+  const meta = panelWidgetMeta("regulatedWorkflow");
+  const workflow = REGULATED_WORKFLOW;
+  const value = (text) => (state.internalMode && state.strictLive ? "Gated" : text);
+  return `
+    <section class="panel regulated-panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${escapeHtml(workflow.title)}</h2>
+          <p class="panel-kicker">${escapeHtml(workflow.summary)}</p>
+        </div>
+        ${sourceTag(meta.status)}
+      </div>
+      <div class="regulated-hero">
+        <div>
+          <div class="release-label">${escapeHtml(activeVertical().label)}</div>
+          <h3>${escapeHtml(workflow.process)}</h3>
+          <p>${escapeHtml(pageSubtitleText(persona()))}</p>
+        </div>
+        <button class="action-button primary" data-action="export-evidence">Export package</button>
+      </div>
+      <div class="regulated-kpis">
+        ${workflow.kpis
+          .map(
+            ([label, amount, detail]) => `
+              <div class="regulated-kpi">
+                <span>${escapeHtml(label)}</span>
+                <strong>${escapeHtml(value(amount))}</strong>
+                <p>${escapeHtml(detail)}</p>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="replay-timeline">
+        ${workflow.timeline
+          .map(
+            ([label, detail, status], index) => `
+              <article class="timeline-step">
+                <div class="timeline-index">${index + 1}</div>
+                <div>
+                  <h3>${escapeHtml(label)}</h3>
+                  <p>${escapeHtml(detail)}</p>
+                </div>
+                ${financeSignalState(status === "attention" ? "attention" : status === "pending" ? "pending" : "tracked")}
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="regulated-lower">
+        <div>
+          <div class="release-label">Control gates</div>
+          <ul class="budget-action-list">
+            ${workflow.controls
+              .map(
+                ([title, detail]) => `
+                  <li>
+                    <strong>${escapeHtml(title)}</strong>
+                    <p>${escapeHtml(detail)}</p>
+                  </li>
+                `
+              )
+              .join("")}
+          </ul>
+        </div>
+        <div>
+          <div class="release-label">Evidence packages</div>
+          <ul class="budget-action-list">
+            ${workflow.packages
+              .map(
+                ([title, detail]) => `
+                  <li>
+                    <strong>${escapeHtml(title)}</strong>
+                    <p>${escapeHtml(detail)}</p>
+                  </li>
+                `
+              )
+              .join("")}
+          </ul>
+        </div>
+      </div>
+      ${internalSourceLine(meta, false)}
+    </section>
+  `;
+}
+
 function scenarioPanel() {
   const item = scenario();
   const meta = panelWidgetMeta("seededScenario");
@@ -1702,6 +2167,7 @@ function chartPanel() {
 function sourcePanel() {
   const panelKeys = [
     ...(persona().id === "cto" ? ["releaseEvidence"] : []),
+    ...(state.mode === "regulated" ? ["regulatedWorkflow", "evidencePackage"] : []),
     "platformHealth",
     "personaView",
     "signalMix",
@@ -2023,9 +2489,25 @@ function mainColumnPanels() {
     ${chartPanel()}
   `;
 
+  if (state.mode === "regulated") {
+    return `
+      ${regulatedWorkflowPanel()}
+      ${sharedPanels}
+      ${platform}
+    `;
+  }
+
   if (persona().id === "cfo") {
     return `
       ${finopsControlPanel()}
+      ${sharedPanels}
+      ${platform}
+    `;
+  }
+
+  if (persona().id === "cto") {
+    return `
+      ${releaseEvidencePanel()}
       ${sharedPanels}
       ${platform}
     `;
@@ -2208,6 +2690,7 @@ function bindEvents() {
       }
       if (action === "export") exportNotes();
       if (action === "export-board") exportBoardSummary();
+      if (action === "export-evidence") exportEvidencePackage();
     });
   });
 
