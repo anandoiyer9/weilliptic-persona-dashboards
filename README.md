@@ -1,11 +1,11 @@
 # Weilliptic Persona Dashboards
 
-This is a local prototype for persona-specific Weilliptic dashboards. It serves a static frontend and a tiny Node API adapter that tries to read from the local Weilliptic POC.
+This is a local prototype for persona-specific Weilliptic dashboards. It is offline-first so the demo keeps working even when the local Weilliptic POC, Multipass VM, Sentinel, or applet hosts are unavailable.
 
 ## Run
 
 ```sh
-node server.mjs
+npm start
 ```
 
 Then open:
@@ -13,6 +13,22 @@ Then open:
 ```text
 http://localhost:4174
 ```
+
+By default, `npm start` runs in offline demo mode and does not probe the local Weilliptic installation.
+
+To try live local Weilliptic data when the installation is healthy:
+
+```sh
+npm run start:live
+```
+
+For a zero-server fallback, open:
+
+```text
+public/index.html
+```
+
+The direct HTML path renders the staged dashboard from browser-local data.
 
 ## Demo Routes
 
@@ -41,8 +57,9 @@ Internal source-truth mode:
 - Defaults to a customer-facing dashboard surface with internal source/provenance scaffolding hidden.
 - Supports an internal engineering view at `http://localhost:4174/?internal=1` with source labels, the source matrix, and demo ladder visible.
 - Supports shareable demo profiles through `persona=cto|cfo|ciso`, `mode=regulated`, and `vertical=insurance|accounting|legal|healthcare`.
-- Calls the local Sentinel API at `https://sentinel-local.unweil.me/rest`.
-- Discovers local applet addresses through the installed Marauder, Codensics, Pensieve, and Icarus apps.
+- Runs independently of the local Weilliptic install by default.
+- Can optionally call the local Sentinel API at `https://sentinel-local.unweil.me/rest` with `WEILLIPTIC_MODE=live`.
+- Can optionally discover local applet addresses through the installed Marauder, Codensics, Pensieve, and Icarus apps.
 - Sanitizes contract data before sending it to the browser.
 - Falls back to design data if some local Weilliptic services are not reachable.
 - Stores advisory notes in browser `localStorage` and exports them as JSON.
@@ -53,16 +70,21 @@ Internal source-truth mode:
 
 ## Local API Inputs
 
-The server currently uses these Weilliptic request types and local endpoints:
+The server exposes these local endpoints in offline mode:
 
-- `GetPodInfo`
-- `GetCountAndSmartContracts`
-- `ListTransactions`
-- Local applet `get_applet_address`
+- `GET /api/health`
+- `GET /api/weilliptic/snapshot`
 - `GET /api/weilliptic/capabilities`
 - `POST /api/evidence/events`
 - `GET /api/evidence/events`
 - `GET /api/evidence/summary`
 - `POST /api/evidence/simulate`
+
+Only `npm run start:live` probes these Weilliptic request types:
+
+- `GetPodInfo`
+- `GetCountAndSmartContracts`
+- `ListTransactions`
+- Local applet `get_applet_address`
 
 The next useful integration layer is wallet-authenticated applet calls for Codensics, Pensieve, Auditor, identity, flow registry, and billing/token methods. See `docs/real-instrumentation.md`.

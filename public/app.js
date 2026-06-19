@@ -462,7 +462,7 @@ const VERTICAL_PROFILES = {
 };
 
 const FALLBACK_SNAPSHOT = {
-  source: "demo",
+  source: "offline",
   generatedAt: new Date().toISOString(),
   platform: {
     pods: [
@@ -482,13 +482,64 @@ const FALLBACK_SNAPSHOT = {
 };
 
 const FALLBACK_CAPABILITIES = {
-  source: "demo",
+  source: "offline",
   wallet: { configured: false, accountFileEnv: "not configured", chainWritesEnabled: false },
   localEvidenceStore: { status: "available", path: ".weilliptic-demo/evidence-events.jsonl", events: 0 },
-  capabilities: [],
+  capabilities: [
+    {
+      key: "auditor-receipts",
+      label: "Auditor receipts and billing usage",
+      source: "auditor::weil",
+      status: "demo-fallback",
+      methods: ["audit", "read_receipt", "get_receipt_for_commit"],
+      note: "Offline demo data; switch to live mode to probe the local contract."
+    },
+    {
+      key: "codensics-tokenomics",
+      label: "Codensics tokenomics and team usage",
+      source: "codensics::weil",
+      status: "demo-fallback",
+      methods: ["get_tokens_for", "get_token_history", "get_org_burn_chart"],
+      note: "Offline demo data; wallet-authenticated calls are not required for the demo surface."
+    },
+    {
+      key: "identity-context",
+      label: "Wallet identity and tool context",
+      source: "identity_registry::weil",
+      status: "demo-fallback",
+      methods: ["register_identity", "get_identity", "prompts", "tools"],
+      note: "Offline persona identity is staged in the browser."
+    },
+    {
+      key: "workflow-execution-context",
+      label: "Agent workflow execution context",
+      source: "flow_registry::weil",
+      status: "demo-fallback",
+      methods: ["persist_execution_context", "get_execution_context"],
+      note: "Offline regulated-agent replay uses staged workflow events."
+    },
+    {
+      key: "wallet-token-balance",
+      label: "Wallet token balance and WUSD movement",
+      source: "wusd::weil",
+      status: "demo-fallback",
+      methods: ["balance_for", "transfer", "allowance"],
+      note: "Offline token flows are staged for CFO/FinOps demos."
+    },
+    {
+      key: "transaction-proof",
+      label: "Transaction and receipt proof rows",
+      source: "Sentinel ClusterManagement",
+      status: "demo-fallback",
+      methods: ["ListTransactions"],
+      note: "Offline proof rows are staged; live mode can query Sentinel when healthy."
+    }
+  ],
   businessFields: [],
   nextSteps: []
 };
+
+const BROWSER_EVIDENCE_KEY = "weilliptic-persona-browser-evidence-events";
 
 const params = new URLSearchParams(window.location.search);
 const INTERNAL_MODE = params.get("internal") === "1" || window.location.hash === "#internal";
@@ -1958,8 +2009,9 @@ function metricValue(kind) {
 
 function dataStateLabel() {
   if (state.loading) return "Refreshing";
-  if (!state.internalMode) return state.snapshot?.source === "live" ? "Connected" : "Review mode";
+  if (!state.internalMode) return state.snapshot?.source === "live" ? "Connected" : "Demo ready";
   if (state.snapshot?.source === "live") return "Live API";
+  if (state.snapshot?.source === "offline") return "Offline demo";
   return "Design data";
 }
 
@@ -3371,6 +3423,7 @@ function contractsPanel() {
 function linksPanel() {
   const meta = panelWidgetMeta("localApps");
   const discovered = applets();
+  const liveAppsAvailable = state.snapshot?.source === "live";
   const rows = [
     ["marauder", "Marauder", "Platform dashboard and transaction explorer"],
     ["codensics", "Codensics", "Code provenance and team usage"],
@@ -3392,7 +3445,9 @@ function linksPanel() {
           .map(
             ([key, title, detail]) => {
               const applet = discovered[key] || {};
-              const url = applet.url || APP_LINKS[key === "pensieve" ? "insights" : key] || "";
+              const url = liveAppsAvailable
+                ? applet.url || APP_LINKS[key === "pensieve" ? "insights" : key] || ""
+                : "";
               const appletStatus =
                 state.snapshot?.source === "live" ? (applet.ok ? "live" : "gated") : "real-empty";
               const appletDetail = state.internalMode
@@ -3408,7 +3463,11 @@ function linksPanel() {
                   </div>
                   <div class="link-actions">
                     ${sourceTag(appletStatus)}
-                    <a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">Open</a>
+                    ${
+                      url
+                        ? `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">Open</a>`
+                        : `<span class="link-static">${escapeHtml(state.internalMode ? "Offline" : "Ready")}</span>`
+                    }
                   </div>
                 </li>
               `;
@@ -3482,6 +3541,7 @@ function notesPanel() {
 }
 
 function errorsPanel() {
+  if (!state.internalMode) return "";
   const errors = state.snapshot?.errors || [];
   if (!errors.length && !state.error) return "";
   return `
@@ -3813,6 +3873,92 @@ function exportNotes() {
   URL.revokeObjectURL(url);
 }
 
+function browserEvidenceEvents() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(BROWSER_EVIDENCE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveBrowserEvidenceEvents(events) {
+  localStorage.setItem(BROWSER_EVIDENCE_KEY, JSON.stringify(events.slice(-500)));
+}
+
+function browserEvidenceId(prefix) {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function simulatedBrowserEvidenceEvents() {
+  const runId = `offline-agent-${Date.now()}`;
+  const base = {
+    runId,
+    vertical: state.vertical === "none" ? "generic" : state.vertical,
+    actor: { name: "Demo Reviewer", email: "reviewer@example.com", team: "Assurance" },
+    agent: { name: "Offline Evidence Agent" },
+    model: { name: "demo-model", provider: "offline-demo" },
+    createdAt: new Date().toISOString()
+  };
+
+  return [
+    {
+      ...base,
+      eventId: browserEvidenceId("prompt"),
+      eventType: "prompt",
+      tokens: { input: 1420, output: 360, total: 1780, costUsd: 0.052 },
+      action: { summary: "Reviewer starts a regulated evidence workflow." }
+    },
+    {
+      ...base,
+      eventId: browserEvidenceId("agent"),
+      eventType: "agent_action",
+      tokens: { input: 1180, output: 840, total: 2020, costUsd: 0.083 },
+      action: { summary: "Agent prepares source-linked draft and flags one exception." },
+      outcome: { status: "needs_review" }
+    },
+    {
+      ...base,
+      eventId: browserEvidenceId("acceptance"),
+      eventType: "human_acceptance",
+      tokens: { input: 160, output: 80, total: 240, costUsd: 0.007 },
+      action: { summary: "Human reviewer accepts supported work and leaves one follow-up." },
+      outcome: { status: "approved_with_exception" }
+    }
+  ];
+}
+
+function browserEvidenceSummary() {
+  const events = browserEvidenceEvents();
+  const summary = {
+    generatedAt: new Date().toISOString(),
+    totalEvents: events.length,
+    totalTokens: 0,
+    totalCostUsd: 0,
+    byType: {},
+    byActor: {},
+    byAgent: {},
+    byModel: {},
+    recent: events.slice(-8).reverse()
+  };
+
+  events.forEach((event) => {
+    summary.totalTokens += Number(event.tokens?.total || 0);
+    summary.totalCostUsd += Number(event.tokens?.costUsd || 0);
+    const actor = event.actor?.email || event.actor?.name || "offline actor";
+    const agent = event.agent?.name || "offline agent";
+    const model = event.model?.name || "offline model";
+    summary.byType[event.eventType] = (summary.byType[event.eventType] || 0) + 1;
+    summary.byActor[actor] = (summary.byActor[actor] || 0) + 1;
+    summary.byAgent[agent] = (summary.byAgent[agent] || 0) + 1;
+    summary.byModel[model] = (summary.byModel[model] || 0) + 1;
+  });
+
+  summary.totalCostUsd = Number(summary.totalCostUsd.toFixed(4));
+  return summary;
+}
+
 async function simulateEvidence() {
   state.loading = true;
   render();
@@ -3821,7 +3967,10 @@ async function simulateEvidence() {
     if (!response.ok) throw new Error(`Evidence simulator returned ${response.status}`);
     await refresh();
   } catch (error) {
-    state.error = error.message;
+    const events = [...browserEvidenceEvents(), ...simulatedBrowserEvidenceEvents()];
+    saveBrowserEvidenceEvents(events);
+    state.error = `Using browser-local evidence events because the dashboard API is unavailable: ${error.message}`;
+    state.evidenceSummary = browserEvidenceSummary();
     state.loading = false;
     render();
   }
@@ -3843,10 +3992,10 @@ async function refresh() {
     if (state.internalMode && responses[1]?.ok) state.capabilities = await responses[1].json();
     if (state.internalMode && responses[2]?.ok) state.evidenceSummary = await responses[2].json();
   } catch (error) {
-    state.error = error.message;
+    state.error = state.internalMode ? `Offline demo fallback: ${error.message}` : "";
     state.snapshot = FALLBACK_SNAPSHOT;
     state.capabilities = FALLBACK_CAPABILITIES;
-    state.evidenceSummary = null;
+    state.evidenceSummary = browserEvidenceSummary();
   } finally {
     state.loading = false;
     render();

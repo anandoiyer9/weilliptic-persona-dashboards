@@ -11,6 +11,8 @@ const demoDataDir = path.join(__dirname, ".weilliptic-demo");
 const evidenceEventsFile = path.join(demoDataDir, "evidence-events.jsonl");
 const port = Number.parseInt(process.env.PORT || "4174", 10);
 const host = process.env.HOST || "127.0.0.1";
+const runtimeMode = (process.env.WEILLIPTIC_MODE || "offline").toLowerCase();
+const liveProbeEnabled = ["live", "auto"].includes(runtimeMode);
 
 const localSentinel =
   process.env.WEILLIPTIC_SENTINEL || "https://sentinel-local.unweil.me/rest";
@@ -301,9 +303,13 @@ function derivePlatform({ podInfo, contractResult, transactionResult }) {
   };
 }
 
-function demoSnapshot(reason = "Local Weilliptic APIs were not reachable from this server.") {
+function demoSnapshot(
+  reason = "Local Weilliptic APIs were not reachable from this server.",
+  source = "demo"
+) {
   return {
-    source: "demo",
+    source,
+    mode: runtimeMode,
     generatedAt: new Date().toISOString(),
     reason,
     platform: {
@@ -457,6 +463,13 @@ const businessFieldDefinitions = [
 ];
 
 async function collectSnapshot() {
+  if (!liveProbeEnabled) {
+    return demoSnapshot(
+      "Offline demo mode is active. Set WEILLIPTIC_MODE=live to probe the local Weilliptic installation.",
+      "offline"
+    );
+  }
+
   const podInfo = await safe("GetPodInfo", () => clusterRequest("GetPodInfo"));
   const podName = podInfo.ok
     ? normalizePods(podInfo.value).find((pod) => pod.role === "pod")?.name
@@ -967,7 +980,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (url.pathname === "/api/health") {
-      json(res, 200, { ok: true, generatedAt: new Date().toISOString() });
+      json(res, 200, {
+        ok: true,
+        mode: runtimeMode,
+        liveProbeEnabled,
+        generatedAt: new Date().toISOString()
+      });
       return;
     }
     await serveStatic(req, res);
@@ -977,5 +995,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Weilliptic persona dashboards running at http://${host}:${port}`);
+  console.log(
+    `Weilliptic persona dashboards running at http://${host}:${port} (${runtimeMode} mode)`
+  );
 });

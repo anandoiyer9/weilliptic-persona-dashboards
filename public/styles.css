@@ -1542,6 +1542,13 @@ textarea {
   white-space: nowrap;
 }
 
+.link-static {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .chart {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
