@@ -5,7 +5,7 @@ This is a local prototype for persona-specific Weilliptic dashboards. It is offl
 ## Run
 
 ```sh
-npm start
+./scripts/start-offline-demo.sh
 ```
 
 Then open:
@@ -14,12 +14,18 @@ Then open:
 http://localhost:4174
 ```
 
-By default, `npm start` runs in offline demo mode and does not probe the local Weilliptic installation.
+By default, the launcher runs in offline demo mode and does not probe the local Weilliptic installation. It uses your shell `node` if available, otherwise it falls back to the bundled Codex Node runtime.
+
+If `npm` is available, this also works:
+
+```sh
+npm start
+```
 
 To try live local Weilliptic data when the installation is healthy:
 
 ```sh
-npm run start:live
+WEILLIPTIC_MODE=live ./scripts/start-offline-demo.sh
 ```
 
 For a zero-server fallback, open:
